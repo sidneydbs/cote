@@ -49,10 +49,17 @@ async function api(req) {
   try { return await net; } catch (e) { if (hit) return hit; throw e; }
 }
 // fichiers de données de l'app (cotes du jour, raretés, Japon, Chine…) : réseau d'abord, dernière copie sans réseau
+// Les plus gros (cotes, historique) : une copie récente sert tout de suite, la mise à jour se fait en fond.
 async function data(req) {
-  const u = new URL(req.url), key = u.origin + u.pathname, c = await caches.open(DATA);
-  try { const r = await fetch(req); if (r.ok) c.put(key, r.clone()).catch(() => {}); return r; }
-  catch (e) { const hit = await c.match(key); if (hit) return hit; throw e; }
+  const u = new URL(req.url), key = u.origin + u.pathname, c = await caches.open(DATA), hit = await c.match(key);
+  const ttl = u.pathname.includes("/history/") ? 6 * 3600e3 : /\/(prices|top|media|cm-sealed|sealed|tp-img|rarities)\.json$/.test(u.pathname) ? 15 * 60e3 : 0;
+  const net = fetch(req).then(async r => {
+    if (r.ok) { const b = await r.clone().blob(), h = new Headers(r.headers); h.set("x-dex-t", String(Date.now()));
+      c.put(key, new Response(b, {status: r.status, headers: h})).catch(() => {}); }
+    return r;
+  });
+  if (hit && ttl && Date.now() - Number(hit.headers.get("x-dex-t") || 0) < ttl) { net.catch(() => {}); return hit; }
+  try { return await net; } catch (e) { if (hit) return hit; throw e; }
 }
 const OFFLINE = () => new Response(
   '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dex Scan</title>' +

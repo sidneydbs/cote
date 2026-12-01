@@ -1,5 +1,5 @@
 {
- "built": "2026-11-30T14:22:30.532Z",
+ "built": "2026-12-01T06:06:19.417Z",
  "sets": {
   "total": 209,
   "noLogo": [],
@@ -14,11 +14,11 @@
   "bySet": {}
  },
  "sealed": {
-  "total": 4768,
+  "total": 4770,
   "photo": 1379,
   "manual": 0,
   "tcgplayer": 961,
-  "logo": 1582,
+  "logo": 1584,
   "missing": 846,
   "list": [
    "HS Trainer Kit",
@@ -886,7 +886,7 @@
   "tk-xy-p": "tk9b",
   "tk-sm-l": "tk10a",
   "tk-sm-r": "tk10b",
-  "tk-ex-p": "tk2a",
+  "tk-ex-latio": "tk1b",
   "tk-ex-latia": "tk1a"
  },
  "diag": {
@@ -896,12 +896,12 @@
   },
   "images.pokemontcg.io": {
    "404": 33,
-   "ok": 310
+   "ok": 370
   },
   "images.scrydex.com": {
    "404": 16,
-   "ok": 1177,
-   "absente": 186
+   "ok": 1117,
+   "absente": 202
   },
   "limitlesstcg.nyc3.cdn.digitaloceanspaces.com": {
    "403": 1,

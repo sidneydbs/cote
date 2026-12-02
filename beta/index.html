@@ -1475,7 +1475,9 @@ button.fd-av{padding:0;border:0;cursor:pointer}.fd-name{cursor:pointer}
 .dm-b small{align-self:flex-end;font:600 10.5px var(--f-mono);opacity:.65}.dm-b .fd-ccard{margin:2px 0}
 .dm-card{display:flex;flex-direction:column;align-items:center;gap:7px;width:178px;max-width:100%;padding:10px 10px 8px;border-radius:14px;color:inherit;text-align:center;background:color-mix(in srgb,currentColor 8%,transparent)}.dm-card .dmc-n{font-size:15px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dm-card .dmc-im{display:block;width:158px;aspect-ratio:63/88;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35)}.dm-card .dmc-im>*{width:100%!important;height:100%!important;object-fit:cover;display:block}.dm-card .dmc-p{font:800 18px var(--f-mono)}.dm-card em{font-style:normal;font-size:11.5px;opacity:.75}.dm-card em{font-style:normal;font-size:11px;opacity:.75;margin-top:2px}
 .sheet.overdm{z-index:62}.dm-rcpt{align-self:flex-end;width:auto;max-width:none;white-space:nowrap;text-align:right;margin:-3px 6px 4px;font:800 13px/1 var(--f-mono);letter-spacing:-.18em;color:var(--muted)}.dm-rcpt.seen{color:#4FA9FF}
-.dm-rc{font-style:normal;font:700 11px var(--f-mono);color:var(--muted)}.dm-rc.seen{color:#4FA9FF}.fd-crd[data-cid]{cursor:pointer}
+.dm-rc{font-style:normal;font:700 11px var(--f-mono);color:var(--muted)}.dm-rc.seen{color:#4FA9FF}.fdsh{display:flex;flex-direction:column;gap:10px;padding-bottom:10px}.fdsh-pv{display:grid;place-items:center;min-height:220px;background:var(--panel-2);border-radius:16px;overflow:hidden}.fdsh-pv img{width:100%;max-width:340px;display:block;margin:auto;border-radius:12px}
+.fd-post.fd-hl{animation:fdhl 2.6s ease}@keyframes fdhl{0%,40%{box-shadow:0 0 0 3px var(--border-yellow);border-radius:16px}100%{box-shadow:0 0 0 0 transparent}}
+.fd-crd[data-cid],.fd-trade .side[data-cid],.fd-mos [data-cid],.fd-ccard[data-cid]{cursor:pointer}.fd-mos>span{display:block}.fd-trade .side[data-cid]:active,.fd-mos [data-cid]:active,.fd-crd[data-cid]:active{transform:scale(.97)}
 .dm-in{display:flex;gap:8px;align-items:center;padding:8px max(12px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 8px) max(12px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--ink)}
 .dm-in input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:11px 15px;color:var(--fg);font:16px var(--f-body);outline:none}
 .dm-att{width:40px;height:40px;border-radius:50%;background:var(--panel);font-size:18px;flex:none}.dm-go{width:42px;height:42px;border-radius:50%;background:var(--border-yellow);color:var(--on-acc);font-size:17px;flex:none}
@@ -2086,7 +2088,7 @@ img.px.reveal{animation:stpRev .9s ease-out}
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="229";</script>
+<script>window.__APPV="230";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -9392,6 +9394,7 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:230, t:"Social : toute carte d'un post s'ouvre d'un toucher (carte mise en avant, échange, collection, commentaire, aussi depuis le mur d'un Hunter). Partager un post : image du post (auteur, carte ou photo, texte) + lien qui ouvre ce post dans l'app"},
 {v:229, t:"Optimisation : Mes cartes 4× plus rapide, accueil 3× plus rapide (grosse collection), historique des cotes chargé après l'affichage, scellés seulement à l'ouverture, compagnons en fichiers (app 30 % plus légère), cotes gardées 15 min sur le téléphone, mémoire pleine gérée sans perdre la collection"},
 {v:228, t:"Langue : en repassant en français, les cartes ajoutées en anglais reprennent leur image et leur nom français (et inversement)"},
 {v:227, t:"English : toute l'app traduite (≈ 1 600 textes : fiches, Stock, scanner, Fil, jeux, lexique…), prix en dollars, noms anglais des Pokémon et des extensions même pour les cartes ajoutées en français. Les posts et messages des Hunters ne sont pas traduits"},
@@ -9556,7 +9559,7 @@ function fdAttHTML(x){
   let h = "";
   if(x.tag==="trade" && a.give && a.want){
     const d = a.give.price!=null && a.want.price!=null ? a.want.price - a.give.price : null;
-    const side = (c, l) => `<div class="side"><small>${l}</small>${fdImg(c)}<b>${esc(c.name)}</b><span>${c.price!=null?bE(c.price):""}</span></div>`;
+    const side = (c, l) => `<div class="side"${c?.id?` data-cid="${esc(c.id)}" role="button" tabindex="0"`:""}><small>${l}</small>${fdImg(c)}<b>${esc(c.name)}</b><span>${c.price!=null?bE(c.price):""}</span></div>`;
     h = `<div class="fd-trade">${side(a.give, "Il propose")}<div class="arr">⇄</div>${side(a.want, "Il cherche")}</div>
       <p class="fd-lab">${d!=null?`Écart de cote : ${bE(Math.abs(d))}`:""}${!mine && own.has(a.want.id)?`${d!=null?" · ":""}<b class="okc">Tu as ${esc(a.want.name)} ✓</b>`:""}</p>
       ${mine?"":`<div class="fd-btns">${B("tprop","Proposer l'échange",1)}${B("tcounter","Contre-offre")}${B("dm","✉️")}</div>`}`;
@@ -9572,7 +9575,7 @@ function fdAttHTML(x){
       + `<div class="fd-btns">${B("see","Voir la fiche")}${mine?"":B("int","Intéressé",1)+B("dm","✉️")}</div>`;
   }
   else if(x.tag==="col" && a.cards?.length){
-    h = `<div class="fd-mos">${a.cards.map(c=>`${fdImg(c)}`).join("")}</div>
+    h = `<div class="fd-mos">${a.cards.map(c=>c?.id ? `<span data-cid="${esc(c.id)}" role="button" tabindex="0">${fdImg(c)}</span>` : fdImg(c)).join("")}</div>
       <p class="fd-lab">${a.n!=null?`${a.n.toLocaleString("fr-FR")} carte${a.n>1?"s":""}`:""}${a.val!=null?` · ${bE0(a.val)}`:""}${a.sets?` · ${a.sets} extension${a.sets>1?"s":""}`:""}</p>
       <div class="fd-btns">${B("seecol", mine?"Voir ma collection":"Voir sa collection")}</div>`;
   }
@@ -9639,7 +9642,7 @@ async function fdLoad(){
 }
 /* ---------- Mur de chaque Hunter : son profil, ses publications, ce qu'il cherche et ce qu'il a en double ---------- */
 function openWall(uid, name, pk, lv){
-  const me = fdMe();
+  const me = fdMe(); FEED.wallOf = [uid, name, pk, lv];
   if(me && uid===me.id){ if(curView()!=="socialView") selectTab("socialView"); soShow("wall"); $("#soScroll").scrollTop = 0; return; }
   $("#sheetTitle").textContent = name || "Hunter";
   $("#sheetBody").innerHTML = `<div id="wallSheet"></div>`; openSheet();
@@ -9747,7 +9750,7 @@ function fdClick(e){ e.stopPropagation(); const b = e.currentTarget;
     if(a==="like") fdAct("like", post);
     else if(a==="ok"||a==="ko") fdAct("vote", post, {v:a});
     else if(a==="del"){ if(confirm("Supprimer ce post ?")) fdAct("del", post); }
-    else if(a==="share"){ const t = `${FTAGS[post.tag]?.[1]||""} · ${post.text||""}`.slice(0,200); navigator.share ? navigator.share({text:t+"\n\nVu sur Dex Scan", url:location.origin+location.pathname.replace(/beta\/$/,"")}).catch(()=>{}) : (navigator.clipboard?.writeText(t), toast("Copié")); }
+    else if(a==="share"){ fdSharePost(post); }
     else if(a==="more"){ const mine = fdMe() && post.uid===fdMe().id; if(mine){ if(confirm("Supprimer ce post ?")) fdAct("del", post); } else if(confirm("Signaler ce post comme inapproprié ?")) fdAct("report", post); }
 }
 const fdBind = r => r.querySelectorAll("[data-fa]").forEach(b=>b.onclick=fdClick);
@@ -9802,7 +9805,7 @@ function fdCmHTML(x){
   const l = x.cm||[], open = FEED.cmOpen.has(x.id), me = fdMe()?.id, own = me && x.uid===me;
   if(!l.length && !open) return `<div class="fd-cms" hidden></div>`;
   const shown = open ? l : l.slice(-2);
-  const one = c => { const st = rkPet(c.pk); return `<div class="fd-c${c.tmp?" tmp":""}${c.re?" re":""}"><span class="fd-cav">${st?`<img src="${st.img}" alt="">`:"🙂"}</span><div class="fd-cw"><div class="fd-cb">${c.re?`<span class="fd-cre">↩ ${esc(c.reName||"Hunter")}</span>`:""}<b>${esc(c.name||"Hunter")}</b> ${esc(c.text||"").replace(/(^|[^&\w])#([\wÀ-ÿ]+)/g,'$1<span class="ht">#$2</span>').replace(/(^|[^&\w@])@([\wÀ-ÿ._-]{2,24})/g,'$1<span class="mn" data-mn="$2">@$2</span>')}${c.card?`<span class="fd-ccard">${fdImg(c.card)}<span><b>${esc(c.card.name)}</b>${c.card.price!=null?` · ${bE(c.card.price)}`:""}</span></span>`:""}${c.img?`<button type="button" class="fd-cimg" data-zoom="${esc(c.img)}" aria-label="Agrandir la photo"><img src="${esc(c.img)}" alt="" loading="lazy"></button>`:""}</div><div class="fd-cf"><small>${fdAgo(c.t)}</small>${c.tmp?"":`<button class="fd-clk${c.liked?" on":""}" data-fa="clike" data-c="${esc(c.id)}" aria-label="J'aime" aria-pressed="${!!c.liked}">${c.liked?"♥":"♡"}${c.likes?` ${c.likes}`:""}</button><button data-fa="crep" data-c="${esc(c.id)}">Répondre</button><button class="fd-crx${c.mrx?" on":""}" data-fa="crxp" data-c="${esc(c.id)}" aria-label="Réagir">${c.mrx||"☺︎"}</button>${rxChips(c.rx, c.mrx, `data-fa="crx" data-c="${esc(c.id)}"`)}`}</div></div>${me && (c.uid===me || own) && !c.tmp ? `<button class="fd-cx" data-fa="ucm" data-c="${esc(c.id)}" aria-label="Supprimer le commentaire">✕</button>` : ""}</div>`; };
+  const one = c => { const st = rkPet(c.pk); return `<div class="fd-c${c.tmp?" tmp":""}${c.re?" re":""}"><span class="fd-cav">${st?`<img src="${st.img}" alt="">`:"🙂"}</span><div class="fd-cw"><div class="fd-cb">${c.re?`<span class="fd-cre">↩ ${esc(c.reName||"Hunter")}</span>`:""}<b>${esc(c.name||"Hunter")}</b> ${esc(c.text||"").replace(/(^|[^&\w])#([\wÀ-ÿ]+)/g,'$1<span class="ht">#$2</span>').replace(/(^|[^&\w@])@([\wÀ-ÿ._-]{2,24})/g,'$1<span class="mn" data-mn="$2">@$2</span>')}${c.card?`<span class="fd-ccard"${c.card?.id?` data-cid="${esc(c.card.id)}" role="button" tabindex="0"`:""}>${fdImg(c.card)}<span><b>${esc(c.card.name)}</b>${c.card.price!=null?` · ${bE(c.card.price)}`:""}</span></span>`:""}${c.img?`<button type="button" class="fd-cimg" data-zoom="${esc(c.img)}" aria-label="Agrandir la photo"><img src="${esc(c.img)}" alt="" loading="lazy"></button>`:""}</div><div class="fd-cf"><small>${fdAgo(c.t)}</small>${c.tmp?"":`<button class="fd-clk${c.liked?" on":""}" data-fa="clike" data-c="${esc(c.id)}" aria-label="J'aime" aria-pressed="${!!c.liked}">${c.liked?"♥":"♡"}${c.likes?` ${c.likes}`:""}</button><button data-fa="crep" data-c="${esc(c.id)}">Répondre</button><button class="fd-crx${c.mrx?" on":""}" data-fa="crxp" data-c="${esc(c.id)}" aria-label="Réagir">${c.mrx||"☺︎"}</button>${rxChips(c.rx, c.mrx, `data-fa="crx" data-c="${esc(c.id)}"`)}`}</div></div>${me && (c.uid===me || own) && !c.tmp ? `<button class="fd-cx" data-fa="ucm" data-c="${esc(c.id)}" aria-label="Supprimer le commentaire">✕</button>` : ""}</div>`; };
   return `<div class="fd-cms">${!open && l.length>2 ? `<button class="fd-call" data-fa="cm">Voir les ${l.length} commentaires</button>` : ""}${shown.map(one).join("")}
     ${open && FEED.reTo[x.id] ? `<div class="fd-rech">↩ Réponse à <b>${esc(FEED.reTo[x.id].name||"Hunter")}</b><button data-fa="crex" aria-label="Annuler la réponse">✕</button></div>` : ""}
     ${open && FEED.cimg?.[x.id] ? `<div class="fd-cimgp"><img src="${FEED.cimg[x.id]}" alt=""><button data-fa="cimgx" aria-label="Retirer la photo">✕</button></div>` : ""}
@@ -10017,6 +10020,89 @@ function fdNeedMe(){
   return false;
 }
 /* une carte de la fiche ouverte → post du Fil avec son visuel */
+/* ---------- Partager un post : une image du post (auteur, texte, carte ou photo) + le lien qui ouvre ce post ---------- */
+const fdPostUrl = post => appUrl("?post=" + encodeURIComponent(post.id));
+async function fdPostImg(post){
+  const cs = getComputedStyle(document.documentElement), V = k=>cs.getPropertyValue(k).trim();
+  const nc = document.createElement("canvas").getContext("2d"), hex = (v, d)=>{ try{ nc.fillStyle = d; nc.fillStyle = v || d; }catch(e){} return /^#[0-9a-f]{6}$/i.test(nc.fillStyle) ? nc.fillStyle : d; };
+  const ink = hex(V("--ink"), "#0e0b14"), acc = hex(V("--border-yellow"), "#9b5cff"), fg = hex(V("--fg"), "#f1eaff"), mut = hex(V("--muted"), "#9c90b3"), pan = hex(V("--panel"), "#1d1628");
+  const sans = "-apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif";
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  x.fillStyle = ink; x.fillRect(0,0,W,H);
+  const g = x.createRadialGradient(W/2, 300, 40, W/2, 300, 760); g.addColorStop(0, acc+"55"); g.addColorStop(1, ink+"00"); x.fillStyle = g; x.fillRect(0,0,W,H);
+  const load = async u => { if(!u) return null; try{ const b = /^data:/.test(u) ? await (await fetch(u)).blob() : await (async()=>{ const r = await fetch(u, {mode:"cors", credentials:"omit"}); return r.ok ? r.blob() : null; })();
+    if(!b || !/image/.test(b.type)) return null; const url = URL.createObjectURL(b); return await new Promise((ok, ko)=>{ const i = new Image(); i.onload = ()=>ok(i); i.onerror = ko; i.src = url; }); }catch(e){ return null; } };
+  // en-tête : compagnon, pseudo, type de post, date
+  const st = rkPet(post.pk), tg = FTAGS[post.tag] || FTAGS.new;
+  x.save(); shareRound(x, 60, 56, W-120, 150, 34); x.fillStyle = pan+"ee"; x.fill(); x.restore();
+  if(st){ const sp = await load(st.img); if(sp){ x.imageSmoothingEnabled = false; const z = 120/Math.max(sp.naturalWidth, sp.naturalHeight); x.drawImage(sp, 84, 71+(120-sp.naturalHeight*z)/2, sp.naturalWidth*z, sp.naturalHeight*z); x.imageSmoothingEnabled = true; } }
+  x.textAlign = "left"; x.fillStyle = fg; x.font = `800 48px ${sans}`; x.fillText(String(post.name||"Hunter").slice(0,22), 230, 122);
+  x.fillStyle = mut; x.font = `600 30px ${sans}`; x.fillText(`${tg[0]} ${tg[1]}  ·  Niv. ${post.lv||1}  ·  ${new Date(post.t||Date.now()).toLocaleDateString("fr-FR",{day:"numeric", month:"long"})}`, 230, 170);
+  // ce que montre le post : la carte, l'échange, la photo ou la collection
+  const a = post.att || {}, top = 250, boxH = 620;
+  const card = a.card || null, pair = post.tag==="trade" && a.give && a.want ? [a.give, a.want] : null;
+  const cimg = async c => { if(!c) return null; const own = c.id ? await shareLoadImg({id:c.id, localId:c.num, name:c.name, _img:c.img?{low:c.img, high:c.img}:null, image:null}).catch(()=>null) : null; return own || (SHARE_OK(c.img||"") ? await load(c.img) : null); };
+  const drawCard = (im, cx, cy, h) => { const w = h*63/88; x.save(); x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 40; x.shadowOffsetY = 18; shareRound(x, cx-w/2, cy, w, h, h*0.045); x.fillStyle = "#2a2140"; x.fill(); x.restore();
+    if(im){ x.save(); shareRound(x, cx-w/2, cy, w, h, h*0.045); x.clip(); x.drawImage(im, cx-w/2, cy, w, h); x.restore(); } };
+  let used = 0;
+  if(pair){ const [i1, i2] = await Promise.all(pair.map(cimg)); drawCard(i1, W/2-230, top+20, 500); drawCard(i2, W/2+230, top+20, 500);
+    x.fillStyle = acc; x.font = `800 80px ${sans}`; x.textAlign = "center"; x.fillText("⇄", W/2, top+300); used = 560; }
+  else if(card){ const im = await cimg(card); drawCard(im, W/2, top+10, boxH-40); used = boxH; }
+  else if(post.img){ const im = await load(post.img); if(im){ const s = Math.min((W-160)/im.naturalWidth, (boxH-20)/im.naturalHeight), w = im.naturalWidth*s, h = im.naturalHeight*s;
+      x.save(); shareRound(x, (W-w)/2, top+10, w, h, 26); x.clip(); x.drawImage(im, (W-w)/2, top+10, w, h); x.restore(); used = h+20; } }
+  else if(a.cards?.length){ const ims = await Promise.all(a.cards.slice(0,6).map(cimg)); const h = 270, w = h*63/88, gap = 22, per = 3;
+    ims.forEach((im, i)=>{ const r = Math.floor(i/per), c = i%per, n = Math.min(per, ims.length - r*per); drawCard(im, W/2 + (c-(n-1)/2)*(w+gap), top+10+r*(h+gap), h); }); used = Math.ceil(ims.length/per)*(h+gap)+10; }
+  // le texte du post (5 lignes au plus)
+  let y = top + used + (used ? 70 : 60);
+  const lines = []; x.font = `600 40px ${sans}`;
+  const txt = String(post.text||"") + (card && !post.text ? card.name : "");
+  for(const para of txt.split(/\n+/)){ let ln = ""; for(const w of para.split(/\s+/)){ const t = ln ? ln+" "+w : w; if(x.measureText(t).width > W-160 && ln){ lines.push(ln); ln = w; } else ln = t; } if(ln) lines.push(ln); }
+  const maxL = Math.max(2, Math.floor((H-150-y)/54)); if(lines.length > maxL){ lines.length = maxL; lines[maxL-1] = lines[maxL-1].replace(/\s*\S*$/,"")+"…"; }
+  x.textAlign = "center"; x.fillStyle = fg; lines.forEach(t=>{ x.fillText(t, W/2, y); y += 54; });
+  const extra = [card ? [card.name, card.set, card.num].filter(Boolean).join(" · ") : "", a.ask!=null ? "Prix demandé : "+bE(a.ask) : card?.price!=null ? "Cote : "+bE(card.price) : "", post.shop ? "🛒 "+post.shop+(post.price!=null?" · "+bE(post.price):"") : ""].filter(Boolean);
+  if(extra.length && y < H-170){ x.fillStyle = mut; x.font = `600 30px ${sans}`; extra.forEach(t=>{ if(y < H-150){ x.fillText(t, W/2, y+6); y += 42; } }); }
+  // pied : marque + adresse du post
+  x.fillStyle = "rgba(255,255,255,.08)"; x.fillRect(0, H-96, W, 96);
+  x.textAlign = "left"; x.fillStyle = fg; x.font = `900 34px ${sans}`; x.fillText("DEX·SCAN", 48, H-36);
+  x.textAlign = "right"; x.fillStyle = mut; x.font = `600 24px ${sans}`; x.fillText("Vu sur le Fil · " + fdPostUrl(post).replace(/^https?:\/\//,"").slice(0,48), W-48, H-38);
+  const blob = await new Promise(r=>cv.toBlob(r, "image/png"));
+  return new File([blob], `dexscan-post-${String(post.id).slice(-8)}.png`, {type:"image/png"});
+}
+function fdSharePost(post){
+  const url = fdPostUrl(post); let file = null;
+  $("#sheetTitle").textContent = "Partager le post";
+  $("#sheetBody").innerHTML = `<div class="fdsh"><div class="fdsh-pv"><span class="loader"></span></div>
+    <button class="btn btn-y" id="fdshGo" disabled>Partager l'image et le lien</button>
+    <button class="btn" id="fdshLink">Copier le lien du post</button>
+    <p class="fine">Le lien ouvre ce post dans Dex Scan.</p></div>`;
+  openSheet();
+  fdPostImg(post).then(f=>{ file = f; const pv = $("#sheetBody .fdsh-pv"); if(!pv) return; pv.innerHTML = `<img src="${URL.createObjectURL(f)}" alt="Aperçu de l'image partagée">`; const b = $("#fdshGo"); if(b) b.disabled = false; })
+    .catch(()=>{ const pv = $("#sheetBody .fdsh-pv"); if(pv) pv.innerHTML = `<p class="fine">Image indisponible : le lien seul sera partagé.</p>`; const b = $("#fdshGo"); if(b){ b.disabled = false; b.textContent = "Partager le lien"; } });
+  const copy = ()=>{ try{ navigator.clipboard.writeText(url).then(()=>toast("Lien copié"), ()=>toast(url)); }catch(e){ toast(url); } };
+  $("#fdshLink").onclick = copy;
+  $("#fdshGo").onclick = async ()=>{
+    const text = `${(FTAGS[post.tag]||[])[1]||"Post"} de ${post.name||"Hunter"} sur Dex Scan\n${url}`;
+    try{
+      if(file && navigator.canShare?.({files:[file], text})) await navigator.share({files:[file], text, title:"Dex Scan"});
+      else if(navigator.share) await navigator.share({title:"Dex Scan", text, url});
+      else copy();
+    }catch(e){ if(e?.name!=="AbortError") copy(); }
+  };
+}
+// lien d'un post (?post=…) : ouvre le Fil sur ce post
+(()=>{ const id = new URLSearchParams(location.search).get("post"); if(!id || !/^[\w-]{3,40}$/.test(id)) return;
+  history.replaceState(history.state, "", location.pathname);
+  const go = async (n=0)=>{
+    if(!window.__booted){ if(n<60) setTimeout(()=>go(n+1), 250); return; }
+    try{ selectTab("socialView"); soShow?.("feed"); }catch(e){}
+    if(!FEED.posts) try{ await fdLoad(); renderFeed(); }catch(e){}
+    if(FEED.f!=="all"){ FEED.f = "all"; renderFeed(); }
+    const el = document.querySelector(`#feedPane [data-pid="${CSS.escape(id)}"]`);
+    if(!el){ toast("Ce post n'est plus sur le Fil"); return; }
+    el.scrollIntoView({block:"start", behavior:"smooth"}); el.classList.add("fd-hl"); setTimeout(()=>el.classList.remove("fd-hl"), 2600);
+  };
+  go();
+})();
 function fdShareCard(c){
   if(!fdNeedMe()) return;
   fdCompose({mode:"card", card:{...fdCardOf(c), price:sharePrice(c)?.v ?? null}, go:true});
@@ -10127,10 +10213,12 @@ function dmOpen(w, name, pk){
 }
 // carte partagée (message privé ou Fil) : un toucher ouvre sa fiche ; depuis une conversation, la fiche passe au-dessus
 document.addEventListener("click", e=>{
-  const b = e.target.closest(".dm-card[data-cid], .fd-crd[data-cid]");
-  if(!b || b.closest("#gov,.fc-pick,#sheet")) return;
+  const b = e.target.closest(".dm-card[data-cid], .fd-crd[data-cid], .fd-trade .side[data-cid], .fd-mos [data-cid], .fd-ccard[data-cid]");
+  if(!b || b.closest("#gov,.fc-pick") || (b.closest("#sheet") && !b.closest(".fd-post"))) return;
   e.preventDefault(); e.stopPropagation();
   if(b.closest("#dmView")) $("#sheet").classList.add("overdm");
+  // depuis le mur d'un Hunter (dans le volet), « retour » y ramène
+  const wl = b.closest("#sheet") && FEED.wallOf; if(wl) NAV.re = ()=>openWall(...wl);
   showCard(b.dataset.cid, []);
 }, true);
 new MutationObserver(()=>{ const s = $("#sheet"); if(!s.classList.contains("open") && s.classList.contains("overdm")) s.classList.remove("overdm"); }).observe($("#sheet"), {attributes:true, attributeFilter:["class"]});

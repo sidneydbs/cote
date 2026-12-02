@@ -2110,7 +2110,7 @@ img.px.reveal{animation:stpRev .9s ease-out}
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="232";</script>
+<script>window.__APPV="233";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -3619,6 +3619,10 @@ const CSORT = [["serie","Par série"],["value","Valeur"],["prog","Avancement"],[
 if(!CSORT.some(x=>x[0]===COLV.sort)) COLV.sort = "serie";   // tri inconnu (ancienne valeur) : on ne reste pas bloqué sur « Rangement… »
 /* ---------- Filtres du Pokédex : afficher, rareté, type, catégorie, prix, tri ---------- */
 const CF = Object.assign({show:"all", rarity:"", type:"", cat:"", pmin:null, pmax:null, sort:"num", lg:""}, store.get("colFlt", {}));
+// réglages enregistrés par une ancienne version : une valeur inconnue revient à la valeur par défaut (sinon une pastille vide « × » apparaît)
+if(!["num","price","value","gain","loss","recent"].includes(CF.sort)) CF.sort = "num";
+if(!["all","own","miss"].includes(CF.show)) CF.show = "all";
+for(const k of ["rarity","type","cat","lg"]) if(typeof CF[k]!=="string") CF[k] = "";
 const CF_IDS = new Map();   // "rarity:Commune" -> Set d'identifiants (chargé une fois depuis la base de cartes)
 const cfActive = () => (CF.show!=="all") + !!CF.rarity + !!CF.type + !!CF.cat + (CF.pmin!=null || CF.pmax!=null) + (CF.sort!=="num") + !!CF.lg;
 const cfNarrow = () => CF.show!=="all" || CF.rarity || CF.type || CF.cat || CF.pmin!=null || CF.pmax!=null || !!CF.lg;
@@ -3657,7 +3661,7 @@ function cfBar(){
   if(CF.pmin!=null || CF.pmax!=null) parts.push(["price", CF.pmin!=null && CF.pmax!=null ? `${eurN(CF.pmin)} – ${eurN(CF.pmax)} €` : CF.pmin!=null ? `≥ ${eurN(CF.pmin)} €` : `≤ ${eurN(CF.pmax)} €`]);
   if(CF.lg) parts.push(["lg", "Langue : "+(CARD_LG[CF.lg]||CF.lg)]);
   if(CF.sort!=="num") parts.push(["sort", {value:"Tri : valeur",gain:"Tri : gains",loss:"Tri : pertes",recent:"Tri : ajout récent"}[CF.sort]]);
-  $("#colFltBar").innerHTML = parts.map(([k,l])=>`<button data-cfx="${k}">${esc(l)}</button>`).join("");
+  $("#colFltBar").innerHTML = parts.filter(([, l])=>l).map(([k,l])=>`<button data-cfx="${k}">${esc(l)}</button>`).join("");
   $("#colFltBar").querySelectorAll("[data-cfx]").forEach(b=>b.onclick=()=>{ const k = b.dataset.cfx;
     if(k==="price"){ CF.pmin=null; CF.pmax=null; } else if(k==="show") CF.show="all"; else if(k==="sort") CF.sort="num"; else if(k==="lg") CF.lg=""; else CF[k]="";
     store.set("colFlt", CF); renderCol(); });
@@ -9421,6 +9425,7 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:233, t:"Mes cartes : plus de pastille de filtre vide « × » (ancien tri enregistré)"},
 {v:232, t:"Market : photo ou vidéo de la vraie carte obligatoire pour publier un échange ou une vente et pour envoyer une proposition (vidéo de 45 s et 20 Mo au plus), visibles dans le Fil et dans les messages"},
 {v:231, t:"Market : nouvel onglet à la place de Stock (Stock reste accessible en haut du Market). Échanges et ventes du Fil, filtres « Ils cherchent ce que j'ai » / « Ils ont ce que je cherche », proposition d'échange carte contre carte (complément facultatif), main propre ou envoi suivi, suivi dans les messages (accepter, envoyé, reçu, échange fait) et mise à jour de la collection"},
 {v:230, t:"Social : toute carte d'un post s'ouvre d'un toucher (carte mise en avant, échange, collection, commentaire, aussi depuis le mur d'un Hunter). Partager un post : image du post (auteur, carte ou photo, texte) + lien qui ouvre ce post dans l'app"},

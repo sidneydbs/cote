@@ -2110,7 +2110,7 @@ img.px.reveal{animation:stpRev .9s ease-out}
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="233";</script>
+<script>window.__APPV="234";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -2923,11 +2923,17 @@ function usPricing(d){
   const p = d?.pricing, cm = p?.cardmarket, tp = p?.tcgplayer; if(!cm || !tp || cm._tp) return d;
   const px = k => { const v = tp[k]; return v && typeof v==="object" ? (v.marketPrice ?? v.midPrice ?? 0) : 0; };
   const us = (px("normal") || px("holofoil") || px("unlimited") || px("unlimitedHolofoil")) * (SEALED.data?.usdEur || 0.87), eu = cm.trend ?? cm.avg;
+  const u0 = cm._unsure?.n;   // fiche déjà corrigée (cache d'une version précédente) : retirer aussi les chiffres de l'autre version
+  if(u0?.kind==="us" && !u0.old){ u0.old = {}; for(const k of ["avg","avg1","avg7","avg30","low"]) if(cm[k]!=null){ u0.old[k] = cm[k]; delete cm[k]; } }
   if(!(us >= 5) || !(eu > 0) || cm._unsure?.n || (Array.isArray(cm._unsure) && cm._unsure.length)) return d;
   if(eu < us/4 || eu > us*4){
     const v = Math.round(us*100)/100, info = {v:"normale", was:eu, now:v, us:v, kind:"us"};
     if(Array.isArray(cm._unsure)) cm._unsure.push(info); else (cm._unsure ||= {}).n = info;
     cm.trend = v;
+    // les autres chiffres Cardmarket (ventes 24 h / 7 j / 30 j, annonce la moins chère) viennent de la même mauvaise fiche :
+    // on ne les affiche plus (ex. Méga-Rayquaza-ex 138/103 : « 2,86 € moy. 7 j » et « dès 1,00 € » pour une carte à 277 €)
+    info.old = {};
+    for(const k of ["avg","avg1","avg7","avg30","low"]) if(cm[k]!=null){ info.old[k] = cm[k]; delete cm[k]; }
   }
   return d;
 }
@@ -3432,7 +3438,7 @@ function renderCard(){
       <div class="psub">${cm._us?`Carte vendue seulement aux États-Unis${current?.printed?` (n° imprimé ${esc(current.printed)})`:""} : cote du marché US (TCGplayer), convertie en euros.`:cm._tp?`La cote Cardmarket reçue pour cette carte n'est pas cohérente (${eur(cm._bad)} €, prix d'une autre version de la carte). Cote calculée à partir des ventes du marché US (TCGplayer), convertie en euros.`:un?"":"Prix tendance, calculé par Cardmarket à partir des ventes réelles. Carte brute, état quasi neuf."}</div>
       ${un?.kind==="us"?`<div class="unsure"><b>⚠ Cote estimée d'après le marché américain</b>La cote Cardmarket reçue pour cette carte (${esc(eur(un.was))} €) est celle d'une autre version (holo ou non holo du même Pokémon, par exemple). On retient le prix du marché US (TCGplayer) converti en euros : ${esc(eur(big))} €. Vérifie avec les ventes eBay réalisées ci-dessous.</div>`:un?`<div class="unsure"><b>⚠ Cote incertaine : peu de ventes</b>Cardmarket affiche une tendance de ${esc(eur(un.was))} €, faussée par quelques ventes très chères (souvent des cartes gradées). La vente d'hier est à ${esc(eur(un.a1))} € et l'annonce la moins chère à ${esc(eur(un.lo))} €${un.us?`, le marché US à ${esc(eur(un.us))} €`:""} : on retient ${esc(eur(big))} €. Vérifie les ventes eBay réalisées ci-dessous.</div>`:""}
       ${(()=>{ const vi = cm._vint?.find(x=>x.v===(suf||"normale")); return vi ? `<p class="fine" style="margin:6px 0 0">Carte ancienne : la tendance Cardmarket (${eur(vi.was)} €) mélange tous les états, abîmés compris. On affiche la médiane des ventes sur 7 et 30 jours, plus proche d'un exemplaire en bon état.</p>` : ""; })()}
-      <div class="bars" id="pxBars" aria-label="Évolution du prix moyen">${bars}</div>
+      <div class="bars" id="pxBars" aria-label="Évolution du prix moyen"${pts.filter(p=>p[1]).length<2?" hidden":""}>${bars}</div>
       <div class="pxh" id="pxHist" hidden></div><p class="fine hnote" id="pxHNote"></p>
       <dl class="grid2">
         <div class="kv"><dt>Prix le plus bas en vente</dt><dd>${low?eur(low)+" €":"—"}</dd></div>
@@ -3503,7 +3509,8 @@ function renderCard(){
   const dBig = cm && vs.length ? (cmVal(cm,"trend",suf) ?? cmVal(cm,"avg",suf) ?? cmVal(cm,"avg7",suf)) : null;
   const dA7 = cm && vs.length ? cmVal(cm,"avg7",suf) : null, dA1 = cm && vs.length ? cmVal(cm,"avg1",suf) : null, dLow = cm && vs.length ? cmVal(cm,"low",suf) : null, dA30 = cm && vs.length ? cmVal(cm,"avg30",suf) : null;
   const dUn = cm?._unsure?.[suf||"n"];
-  const dLbl = !cm || !vs.length ? "Cote" : cm._us ? "Cote US · TCGplayer" : cm._tp||dUn?.kind==="us" ? "Cote estimée" : dUn ? "Cote prudente" : "Cote Cardmarket";
+  const dLbl = !cm || !vs.length ? "Cote" : cm._us ? "Cote US · TCGplayer" : cm._tp||dUn?.kind==="us" ? "Cote estimée · marché US" : dUn ? "Cote prudente" : "Cote Cardmarket";
+  const dCmBad = !!(cm && (cm._tp || dUn?.kind==="us"));   // fiche Cardmarket d'une autre version : pas de chiffre Cardmarket
   const dPx = k => { const v = tp?.[k]; return v && typeof v==="object" ? (v.marketPrice ?? v.midPrice ?? 0) : 0; };
   const dUsd = rev ? (dPx("reverse-holofoil") || dPx("holofoil")) : (dPx("normal") || dPx("holofoil") || dPx("unlimited") || dPx("unlimitedHolofoil") || dPx("1st-edition") || dPx("1st-edition-holofoil"));
   const dUs = dUsd ? dUsd * (SEALED.data?.usdEur || 0.87) : null;   // taux pas encore chargé : estimation
@@ -3536,9 +3543,9 @@ function renderCard(){
     ${vs.length>1?`<div class="variant-tabs dvt">${vs.map((v,i)=>`<button class="vt" data-vi="${i}" aria-pressed="${i===currentVariant}">${v.label}</button>`).join("")}</div>`:""}
     ${currentLg==="JP"?`<p class="ddnote">La cote affichée est celle des cartes occidentales : les ventes eBay cherchent la version japonaise.</p>`:""}
     <div class="dtiles">
-      <a class="dtile" href="${esc(ebSold)}" target="_blank" rel="noopener"><span class="tl">Vendues · France${vTag}</span><b class="tv">${dA7?`${eur(dA7)} €<small>moy. 7 j</small>`:dA1?`${eur(dA1)} €<small>hier</small>`:"eBay"}</b><span class="tg">Voir les ventes ›</span></a>
+      <a class="dtile" href="${esc(ebSold)}" target="_blank" rel="noopener"><span class="tl">Vendues · France${vTag}</span><b class="tv">${dCmBad?"eBay":dA7?`${eur(dA7)} €<small>moy. 7 j</small>`:dA1?`${eur(dA1)} €<small>hier</small>`:"eBay"}</b><span class="tg">Voir les ventes ›</span></a>
       <a class="dtile" id="ebUS" data-rev="${rev===true?1:rev===false?0:""}" href="${esc(ebUs)}" target="_blank" rel="noopener"><span class="tl">Vendues · États-Unis</span><b class="tv">${dUs?`${eur(dUs)} €`:"eBay US"}</b><span class="tg">Voir les ventes ›</span></a>
-      <a class="dtile" href="${cmUrl(c)}" target="_blank" rel="noopener"><span class="tl">En vente · Cardmarket</span><b class="tv">${dLow?`dès ${eur(dLow)} €`:"annonces"}</b><span class="tg">Voir les annonces ›</span></a>
+      <a class="dtile" href="${cmUrl(c)}" target="_blank" rel="noopener"><span class="tl">En vente · Cardmarket</span><b class="tv">${dLow&&!dCmBad?`dès ${eur(dLow)} €`:"annonces"}</b><span class="tg">Voir les annonces ›</span></a>
       <a class="dtile" href="${esc(ebLive)}" target="_blank" rel="noopener"><span class="tl">En vente · eBay</span><b class="tv">annonces</b><span class="tg">Voir les annonces ›</span></a>
       <button class="dtile small" id="toGraded"><span class="tl">Gradées</span><b class="tv" style="font-size:14px">PSA 10 · PSA 9 ›</b></button>
       <button class="dtile small add" id="addCol"><b>＋ Ajouter à ma collection</b><span class="tv">${inCol?`×${inCol.qty}${(()=>{ const p = pnlOf(inCol); return p ? " · "+esc(pnlTxt(p)) : ""; })()}`:`${esc(currentCond)} · ${esc(CARD_LG[currentLg])}`}</span></button>
@@ -9425,6 +9432,7 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:234, t:"Fiche carte : quand Cardmarket relie la carte à une autre version (ex. Méga-Rayquaza-ex 138/103), plus de faux prix « Vendues · France 2,86 € » ni « dès 1,00 € » : seule la cote du marché US convertie en euros reste, et le libellé le dit"},
 {v:233, t:"Mes cartes : plus de pastille de filtre vide « × » (ancien tri enregistré)"},
 {v:232, t:"Market : photo ou vidéo de la vraie carte obligatoire pour publier un échange ou une vente et pour envoyer une proposition (vidéo de 45 s et 20 Mo au plus), visibles dans le Fil et dans les messages"},
 {v:231, t:"Market : nouvel onglet à la place de Stock (Stock reste accessible en haut du Market). Échanges et ventes du Fil, filtres « Ils cherchent ce que j'ai » / « Ils ont ce que je cherche », proposition d'échange carte contre carte (complément facultatif), main propre ou envoi suivi, suivi dans les messages (accepter, envoyé, reçu, échange fait) et mise à jour de la collection"},

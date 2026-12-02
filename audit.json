@@ -1,5 +1,5 @@
 {
- "built": "2026-12-01T06:06:19.417Z",
+ "built": "2026-12-02T03:29:12.850Z",
  "sets": {
   "total": 209,
   "noLogo": [],
@@ -14,12 +14,12 @@
   "bySet": {}
  },
  "sealed": {
-  "total": 4770,
-  "photo": 1379,
+  "total": 4771,
+  "photo": 1382,
   "manual": 0,
-  "tcgplayer": 961,
+  "tcgplayer": 958,
   "logo": 1584,
-  "missing": 846,
+  "missing": 847,
   "list": [
    "HS Trainer Kit",
    "WCD 2004: Rocky Beach Deck",
@@ -693,6 +693,7 @@
    "Bonds of Destiny Booster Box",
    "Bonds of Destiny Booster",
    "Kanto Friends Mini Tin 5-Pack Bundle",
+   "Battle Party Dream Vol. 1 Blind Deck",
    "CSV7C: Blade Awakening Coin Set",
    "CSV7C: Blade Awakening Booster Box",
    "CSV7C: Blade Awakening Jumbo Booster Box",
@@ -887,7 +888,7 @@
   "tk-sm-l": "tk10a",
   "tk-sm-r": "tk10b",
   "tk-ex-latio": "tk1b",
-  "tk-ex-latia": "tk1a"
+  "tk-ex-m": "tk2b"
  },
  "diag": {
   "assets.tcgdex.net": {

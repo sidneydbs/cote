@@ -11,8 +11,11 @@
      POST /feed/comment   {id,key,post,name,pk,lv,text} → {post}   (commentaire)
      POST /feed/uncomment {id,key,post,c}                → {post}   (par son auteur ou l'auteur du post)
      POST /feed/pvote  {id,key,post,o}   → {post}   (sondage : o = numéro de l'option)
+   Médias (photo ou courte vidéo d'une annonce ou d'une proposition d'échange), envoyés tels quels, gardés 1 an :
+     POST /feed/up?id=…&key=…  (corps = le fichier, content-type image/* ou video/*) → {url}
+     GET  /feed/m/CLÉ                     → le fichier
    Messages privés (KV "dm:A:B" = la conversation, "inbox:ID" = mes conversations) :
-     POST /feed/dm/send   {id,key,to,toName,toPk,name,pk,text,card} → {msg}
+     POST /feed/dm/send   {id,key,to,toName,toPk,name,pk,text,card,media} → {msg}
      POST /feed/dm/list   {id,key}            → {threads:[{with,name,pk,last,t,unread}]}
      POST /feed/dm/thread {id,key,with}       → {msgs}   (et marque la conversation comme lue)
    Échanges automatiques (KV "tw:ID", "tw:index") :
@@ -41,6 +44,9 @@ async function auth(env, id, key){
   if(!old) await env.FEED.put(k, h); else if(old !== h) throw new Error("Ce profil appartient à un autre téléphone");
   return id;
 }
+// médias joints : seulement des adresses de ce serveur (/feed/m/…), 4 au plus
+const mediaOf = (a, base) => (Array.isArray(a) ? a : []).filter(x => typeof x === "string" && x.startsWith(base + "/feed/m/") && /^[\w:/.-]{10,200}$/.test(x)).slice(0, 4);
+const MEDIA_MAX = {image: 3e6, video: 20e6}, UP_PER_HOUR = 30;
 const num = (v, max=1e7) => v == null || v === "" || !isFinite(+v) ? undefined : Math.max(0, Math.min(max, Math.round(+v * 100) / 100));
 function card(c){ if(!c || typeof c !== "object") return undefined; const img = typeof c.img === "string" && /^https:\/\/[^\s"'<>]{4,300}$/.test(c.img) ? c.img : undefined;
   const o = {id:clean(c.id, 48), name:clean(c.name, 60), set:clean(c.set, 60) || undefined, num:clean(c.num, 16) || undefined, img, price:num(c.price), rar:clean(c.rar, 40) || undefined};
@@ -69,7 +75,7 @@ function view(p, me, base){
     cm: (p.cm||[]).map(c => ({id:c.id, uid:c.uid, name:c.name, pk:c.pk, lv:c.lv, text:c.text, card:c.card, t:c.t, re:c.re, reName:c.reName,
       img: c.img ? base + "/feed/img/" + p.id + "-" + c.id : undefined,
       likes:(c.likers||[]).length, liked: !!me && (c.likers||[]).includes(me), rx:rxSum(c), mrx: me ? (c.rx?.[me] || null) : null})),
-    att:p.att, city:p.city,
+    att:p.att, city:p.city, media: p.media?.length ? p.media : undefined,
     pv: p.att?.opts ? p.att.opts.map((_, i) => Object.values(p.pv||{}).filter(x => x === i).length) : undefined,
     mpv: me && p.pv && p.pv[me] != null ? p.pv[me] : null};
 }
@@ -97,7 +103,7 @@ const PRES_W = new Map();
 // en mémoire (précis) si cet isolat a vu passer la personne, sinon la dernière écriture KV (à 15 min près)
 const presOf = (pr, u) => { if(pr?.hide) return {on:null, last:null}; const m = u ? PRES.get(u) || 0 : 0, t = Math.max(pr?.t || 0, m); if(!t) return {on:null, last:null};
   return {on: m && m >= (pr?.t || 0) ? Date.now() - m < ONLINE_MS : Date.now() - t < ONLINE_KV, last: t}; };
-async function dm(env, me, act, b){
+async function dm(env, me, act, b, base){
   if(act === "list"){ const l = (await inboxOf(env, me)).sort((x, y) => y.t - x.t);
     await Promise.all(l.slice(0, 40).map(async t => Object.assign(t, presOf(await presGet(env, t.with), t.with))));
     return json({threads: l, hide: !!(await presGet(env, me)).hide}); }
@@ -123,13 +129,13 @@ async function dm(env, me, act, b){
     return json({msg: m});
   }
   if(act === "send"){
-    const text = clean(b.text, 1000), c = card(b.card); if(!text && !c) return err("Message vide");
+    const text = clean(b.text, 1000), c = card(b.card), media = mediaOf(b.media, base); if(!text && !c && !media.length) return err("Message vide");
     const now = Date.now(), rk = "dmr:" + me, r = (await env.FEED.get(rk, "json")) || {h:0, n:0};
     if(now - r.h > 36e5){ r.h = now; r.n = 0; } if(++r.n > DM_PER_HOUR) return err("Trop de messages : réessaie dans un moment", 429);
     await env.FEED.put(rk, JSON.stringify(r));
-    const m = {id: now.toString(36) + Math.random().toString(36).slice(2, 6), from:me, text, card:c, t:now};
+    const m = {id: now.toString(36) + Math.random().toString(36).slice(2, 6), from:me, text, card:c, media: media.length ? media : undefined, t:now};
     const k = dmKey(me, other), l = (await env.FEED.get(k, "json")) || []; l.push(m); await env.FEED.put(k, JSON.stringify(l.slice(-DM_MAX)));
-    const last = text || "🃏 " + (c?.name || "Carte");
+    const last = text || (c ? "🃏 " + c.name : media.length ? "📷 Photo" : "🃏 Carte");
     const upd = async (owner, w, name, pk, unread) => { const ib = await inboxOf(env, owner); let e = ib.find(x => x.with === w);
       if(!e){ e = {with:w, unread:0}; ib.push(e); } if(name) e.name = clean(name, 24); if(pk) e.pk = clean(pk, 40); e.last = last.slice(0, 120); e.t = now; e.unread = unread ? (e.unread||0) + 1 : 0; e.mine = !unread;
       await env.FEED.put("inbox:" + owner, JSON.stringify(ib.sort((x, y) => y.t - x.t).slice(0, 200))); };
@@ -213,12 +219,30 @@ export default {
       // sauvegarde du téléphone, chiffrée sur le téléphone : le serveur ne garde qu'un bloc illisible,
       // rangé sous l'empreinte du code de sauvegarde (le code lui-même ne quitte jamais le téléphone)
       if(path.startsWith("/feed/bk/")) return await backup(req, env, path.slice(9));
+      if(req.method === "GET" && path.startsWith("/feed/m/")){
+        const k = path.slice(8); if(!/^[\w-]{6,60}$/.test(k)) return new Response("introuvable", {status:404, headers:CORS});
+        const r = await env.FEED.getWithMetadata("m:" + k, "arrayBuffer"); if(!r.value) return new Response("introuvable", {status:404, headers:CORS});
+        return new Response(r.value, {headers:{"content-type": r.metadata?.ct || "application/octet-stream", "cache-control":"public, max-age=31536000, immutable", ...CORS}});
+      }
+      if(req.method === "POST" && path === "/feed/up"){
+        const me = await auth(env, u.searchParams.get("id"), u.searchParams.get("key"));
+        const ct = String(req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase(), kind = ct.split("/")[0];
+        if(!/^(image\/(jpeg|png|webp|heic|heif)|video\/(mp4|quicktime|webm))$/.test(ct)) return err("Photo ou vidéo seulement");
+        const len = +req.headers.get("content-length") || 0; if(len > MEDIA_MAX[kind]) return err(kind === "video" ? "Vidéo trop lourde : 20 Mo au plus (filme 15 à 20 secondes)" : "Photo trop lourde", 413);
+        const now = Date.now(), rk = "upr:" + me, r = (await env.FEED.get(rk, "json")) || {h:0, n:0};
+        if(now - r.h > 36e5){ r.h = now; r.n = 0; } if(++r.n > UP_PER_HOUR) return err("Trop d'envois : réessaie dans un moment", 429);
+        const buf = await req.arrayBuffer(); if(!buf.byteLength || buf.byteLength > MEDIA_MAX[kind]) return err("Fichier vide ou trop lourd", 413);
+        await env.FEED.put(rk, JSON.stringify(r));
+        const k = (kind === "video" ? "v" : "i") + now.toString(36) + Math.random().toString(36).slice(2, 10);
+        await env.FEED.put("m:" + k, buf, {expirationTtl: 365 * 864e2, metadata:{ct, by:me, t:now}});
+        return json({url: base + "/feed/m/" + k});
+      }
       if(req.method !== "POST" || !path.startsWith("/feed/")) return err("route inconnue", 404);
       const b = await req.json().catch(()=>null); if(!b) return err("requête illisible");
       const me = await auth(env, b.id, b.key), act = path.slice(6);
       if(act === "presence"){ const pr = await presGet(env, me); pr.hide = !!b.hide; pr.t = Date.now(); PRES.set(me, pr.t); await env.FEED.put("pr:" + me, JSON.stringify(pr)); return json({ok:true, hide:pr.hide}); }
       await touch(env, me);
-      if(act.startsWith("dm/")) return await dm(env, me, act.slice(3), b);
+      if(act.startsWith("dm/")) return await dm(env, me, act.slice(3), b, base);
       if(act.startsWith("trade/")) return await trade(env, me, act.slice(6), b);
       // relie l'abonnement aux notifications de ce téléphone à ce profil (pour recevoir ses messages privés)
       if(act === "pushlink"){ if(!/^https:\/\/[^\s]{10,1000}$/.test(String(b.endpoint || ""))) return err("Abonnement invalide");
@@ -232,12 +256,13 @@ export default {
         const text = clean(b.text, 500), img = typeof b.img === "string" && b.img.startsWith("data:image/") && b.img.length < 900000 ? b.img : null;
         const tag = TAGS.includes(b.tag) ? b.tag : "talk", att = attOf(tag, b.att);
         if(["trade","card","col","want","sell","poll"].includes(tag) && !att) return err("Il manque la carte ou les options de ta publication");
-        if(text.length < 3 && !img && !att) return err("Publication vide");
+        if(text.length < 3 && !img && !att && !mediaOf(b.media, base).length) return err("Publication vide");
         const p = {id: now.toString(36) + Math.random().toString(36).slice(2, 7), uid:me, name:clean(b.name, 24) || "Dresseur",
           pk:clean(b.pk, 40) || undefined, lv:Math.max(1, Math.min(999, b.lv|0)), tag, text, att, city:clean(b.city, 40) || undefined,
           shop: tag === "re" ? clean(b.shop, 60) || undefined : undefined,
           price: tag === "re" && isFinite(+b.price) && b.price != null ? Math.round(+b.price * 100) / 100 : undefined,
-          t:now, likers:[], votes:{}, reports:[], img: !!img};
+          t:now, likers:[], votes:{}, reports:[], img: !!img, media: mediaOf(b.media, base)};
+        if(!p.media.length) delete p.media;
         if(img) await env.FEED.put("img:" + p.id, img);
         l.unshift(p);
         for(const x of l.slice(MAX_POSTS)) if(x.img) await env.FEED.delete("img:" + x.id);

@@ -2109,12 +2109,9 @@ img.px.reveal{animation:stpRev .9s ease-out}
 
 /* ---------- Classeur : ouvrir / replier une extension ---------- */
 #colList .colset.open>.colfold.top{position:sticky;top:var(--colStick,0px);z-index:4;background:color-mix(in srgb,var(--panel) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
-#colList .colset.opening>.cgrid{animation:cgIn .22s ease-out}
-@keyframes cgIn{from{opacity:0;transform:translateY(-8px)}}
-#colList .colset.flash{animation:csFlash .7s ease-out}
-@keyframes csFlash{0%{box-shadow:0 0 0 2px var(--border-yellow)}100%{box-shadow:0 0 0 2px transparent}}
-#colList .ctile{content-visibility:auto;contain-intrinsic-size:auto 160px}
-@media (prefers-reduced-motion:reduce){#colList .colset.opening>.cgrid,#colList .colset.flash{animation:none}}
+#colList .colset.opening>.cgrid{animation:cgIn .16s linear}
+@keyframes cgIn{from{opacity:0}}   /* fondu seul : rien ne bouge */
+@media (prefers-reduced-motion:reduce){#colList .colset.opening>.cgrid{animation:none}}
 /* ---------- Cibles tactiles : au moins 44 × 44 px sous le doigt (recommandation Apple), sans changer le dessin ----------
    les petits boutons gardent leur taille visible ; une zone invisible (::before) agrandit la surface qu'on peut toucher */
 .hbi,.lseg,#colView .clshead .hicon,[data-cls3],#scanView .chip,.mk-tabs button,.mk-f button,.so-fil,.so-tr,.so-dm,.fd-name,.fd-more,.fd-act button,
@@ -2160,7 +2157,7 @@ details:not(.dd)>summary{padding-block:14px;margin-block:-14px}   /* ligne « Co
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="238";</script>
+<script>window.__APPV="239";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -3801,10 +3798,8 @@ function colFold(box){
   COLV.open[box.dataset.set] = false; store.set("colOpen", COLV.open);
   if(sc && wasAbove){   // l'en-tête était passé sous la barre : on le ramène juste dessous
     const y = sc.scrollTop + box.getBoundingClientRect().top - sc.getBoundingClientRect().top - stick;
-    sc.style.overflowY = "hidden"; sc.scrollTop = Math.max(0, y);   // coupe l'élan du défilement sur iPhone, sinon la page continue de glisser
-    requestAnimationFrame(()=>{ sc.style.overflowY = ""; });
+    sc.scrollTop = Math.max(0, y);
   } else if(!sc) box.scrollIntoView({block:"nearest"});
-  box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
 }
 async function renderCol(){
   const col = getCol(), list = $("#colList"), gen = ++COLV.gen;
@@ -9503,7 +9498,8 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
-{v:238, t:"Classeur : ouvrir une extension est fluide (cartes affichées par paquets, apparition douce) ; « Replier » reste collé en haut pendant qu'on descend dans la série, et replier ramène la série juste sous la barre sans glissade"},
+{v:239, t:"Classeur : plus d'effet ni de décalage en ouvrant ou repliant une extension (fondu simple, hauteur de page stable pendant le défilement)"},
+{v:238, t:"Classeur : ouvrir une extension est fluide (cartes affichées par paquets) ; « Replier » reste collé en haut pendant qu'on descend dans la série, et replier ramène la série juste sous la barre"},
 {v:237, t:"Classeur › Mes cartes : Voir, Trier et la vue sont affichés directement (plus de menus à ouvrir) ; la vue « Détaillée » est retirée"},
 {v:236, t:"Boutons tactiles recalibrés : chaque bouton offre au moins 44 × 44 px sous le doigt (en-tête, Classeur, Scanner, Market, Fil, fiche carte), sans changer le dessin"},
 {v:235, t:"Market réservé à la bêta pour l'instant : dans la version publique, l'onglet Stock reste en bas et « Proposer l'échange » laisse un commentaire comme avant"},

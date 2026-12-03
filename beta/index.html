@@ -2107,6 +2107,9 @@ img.px.reveal{animation:stpRev .9s ease-out}
 @media (prefers-reduced-motion:reduce){.view.in-r,.view.in-l,.sheet.in-r,.sheet.in-l{animation:none}}
 
 
+#colList .fser{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 2px 8px;font:800 15px/1.2 inherit;font-family:inherit;color:var(--fg)}
+#colList .fser span{min-width:0;text-wrap:balance}#colList .fser b{font:700 12px var(--f-mono);color:var(--muted)}
+#colList .fhead+.fser{margin-top:6px}
 /* ---------- Classeur : ouvrir / replier une extension ---------- */
 #colList .colset.open>.colfold.top{position:sticky;top:var(--colStick,0px);z-index:4;background:color-mix(in srgb,var(--panel) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
 #colList .colset.opening>.cgrid{animation:cgIn .16s linear}
@@ -2157,7 +2160,7 @@ details:not(.dd)>summary{padding-block:14px;margin-block:-14px}   /* ligne « Co
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="239";</script>
+<script>window.__APPV="240";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -3834,7 +3837,9 @@ async function renderCol(){
     for(const g of groups) for(const x of g.sets) if(!by.has(x.id)) by.set(x.id, []);
   }
   // tri : par série (défaut), ou toutes les extensions par valeur, avancement ou date de sortie
+  let serOf = null;
   if(COLV.sort!=="serie"){
+    serOf = new Map(); for(const g of groups) for(const x of g.sets) serOf.set(x.id, g.name);
     const all = groups.flatMap(g=>g.sets), SDt = store.get("setDates", {}), OW = ownIndex();
     const val = s=>by.get(s.id).reduce((a,x)=>a+(x.price||0)*x.qty,0), dt = s=>rarInfo(s.id)?.date || s.releaseDate || SDt[s.id] || "";
     all.sort(COLV.sort==="value" ? (a,b)=>val(b)-val(a) : COLV.sort==="prog" ? (a,b)=>{ const x=setStats(a,OW.get(a.id)), y=setStats(b,OW.get(b.id)); return (y.total?y.have/y.total:0)-(x.total?x.have/x.total:0); } : (a,b)=>dt(b).localeCompare(dt(a)));
@@ -3847,6 +3852,13 @@ async function renderCol(){
     if(COLV.sort==="serie"){ const i = groups.findIndex(g=>g.sets.some(x=>x.id===dS.id)); if(i>0) groups.unshift(...groups.splice(i,1)); else if(i<0) groups.unshift({name:dgS.name, sets:[dS]}); }
     else if(groups[0]) groups[0].sets = [dS, ...groups[0].sets.filter(x=>x.id!==dS.id)];
   }
+  // tri par date : un titre de série au-dessus de chaque groupe d'extensions qui se suivent
+  if(COLV.sort==="recent" && serOf && groups.length===1){
+    const runs = [];
+    for(const x of groups[0].sets){ const n = x.id===dS?.id ? (dgS?.name || "MEGA") : (serOf.get(x.id) || "Autres"); const r = runs[runs.length-1];
+      if(r && r.name===n) r.sets.push(x); else runs.push({name:n, sets:[x]}); }
+    groups[0].runs = runs;
+  }
   const q = norm(COLV.q);
   cfBar();
   if(CF.rarity || CF.type || CF.cat){ try{ await cfLoad(); }catch(e){} if(gen!==COLV.gen) return; }
@@ -3856,7 +3868,7 @@ async function renderCol(){
   for(const se of EX.series||[]) serDate[se.name] = se.date;
   const cbar = true ? lbarMini() : `<div class="lbar"><div class="lrow"><div class="csort">${CSORT.map(([k,l])=>`<button data-csort="${k}" aria-pressed="${COLV.sort===k}">${l}</button>`).join("")}</div>${vtogHTML(COLV.view, ["folders","compact"])}</div>${`<div class="lrow"><div class="csort csfull" role="group" aria-label="Extensions affichées : toutes ou seulement les miennes"><button data-call="1" aria-pressed="${!!COLV.all}">Toutes les extensions</button><button data-call="0" aria-pressed="${!COLV.all}">Seulement les miennes</button></div></div>`}</div>`;
   if(COLV.view==="folders" && !q && !(CF.rarity || CF.type || CF.cat || CF.pmin!=null || CF.pmax!=null)){ colFolders(groups, by, OWNI, gen, list); return; }
-  list.innerHTML = cbar + groups.map(g=>`<section class="serie"><h2><span>${esc(g.name)}${serDate[g.name]?` <em class="sdate">· depuis ${esc(fmtMonth(serDate[g.name]))}</em>`:""}</span><span>${g.sets.reduce((a,s)=>a+by.get(s.id).length,0)}</span></h2>${
+  list.innerHTML = cbar + groups.flatMap(g=>g.runs || [g]).map(g=>`<section class="serie"><h2><span>${esc(g.name)}${serDate[g.name]?` <em class="sdate">· depuis ${esc(fmtMonth(serDate[g.name]))}</em>`:""}</span><span>${g.sets.reduce((a,s)=>a+by.get(s.id).length,0)}</span></h2>${
     g.sets.map(s=>{
       const own = by.get(s.id), val = own.reduce((a,x)=>a+(x.price||0)*x.qty,0);
       if(COLV.view==="compact"){ const op = COLV.open[s.id]===true; return setRowHTML(s, OWNI.get(s.id), {cls:"colset"+(op?" open":""), value: val?eurS(val):"", attrs:` aria-expanded="${op}"`, inner:`<button class="colfold top" type="button" data-fold><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>Replier</button><div class="cgrid"></div><button class="colfold" type="button" data-fold><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>Replier ${esc(s.name)}</button>`}); }
@@ -3947,8 +3959,9 @@ function colFolders(groups, by, OWNI, gen, list){
       + `<div class="fhead"><span>${g.sets.length} extension${g.sets.length>1?"s":""}</span><b>${sv?eurS(sv)+" · ":""}${ss.pc} %</b></div><div class="tgrid">${g.sets.map(x=>{
       const st = setStats(x, OWNI.get(x.id)), v = val(x); return fSetHTML(x, `${st.have}/${st.total||"?"}`, st.pc, `data-cfset="${esc(x.id)}"${by.get(x.id).length?"":" data-none"}`); }).join("")}</div>`;
   } else if(flat){
-    inner = xsort + `<div class="fhead"><span>${COLV.all?"Extensions":"Mes extensions"} · ${SORT_PH[COLV.sort]||esc(g.name.toLowerCase())}</span><b>${g.sets.length}</b></div><div class="tgrid">${g.sets.map(x=>{
-      const st = setStats(x, OWNI.get(x.id)), v = val(x); return fSetHTML(x, `${st.have}/${st.total||"?"}`, st.pc, `data-cfset="${esc(x.id)}"${by.get(x.id).length?"":" data-none"}`); }).join("")}</div>`;
+    const tiles = l => l.map(x=>{ const st = setStats(x, OWNI.get(x.id)); return fSetHTML(x, `${st.have}/${st.total||"?"}`, st.pc, `data-cfset="${esc(x.id)}"${by.get(x.id).length?"":" data-none"}`); }).join("");
+    inner = xsort + `<div class="fhead"><span>${COLV.all?"Extensions":"Mes extensions"} · ${SORT_PH[COLV.sort]||esc(g.name.toLowerCase())}</span><b>${g.sets.length}</b></div>`
+      + (g.runs ? g.runs.map(r=>`<h3 class="fser"><span>${esc(r.name)}</span><b>${r.sets.length}</b></h3><div class="tgrid">${tiles(r.sets)}</div>`).join("") : `<div class="tgrid">${tiles(g.sets)}</div>`);
   } else {
     inner = xsort + (COLV.all ? upcomingHTML("") : "") + `<div class="fhead"><span>${COLV.all?"Séries":"Mes séries"}</span><b>${groups.length}</b></div><div class="tgrid">${groups.map(x=>{
       const v = x.sets.reduce((a,y)=>a+val(y),0), ss = serStats(x.sets, OWNI), n = x.sets.reduce((a,y)=>a+by.get(y.id).reduce((b,z)=>b+z.qty,0),0);
@@ -9498,6 +9511,7 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:240, t:"Classeur, tri « Récentes » : le nom de la série s'affiche au-dessus de chaque groupe d'extensions (Méga-Évolution, Écarlate et Violet…)"},
 {v:239, t:"Classeur : plus d'effet ni de décalage en ouvrant ou repliant une extension (fondu simple, hauteur de page stable pendant le défilement)"},
 {v:238, t:"Classeur : ouvrir une extension est fluide (cartes affichées par paquets) ; « Replier » reste collé en haut pendant qu'on descend dans la série, et replier ramène la série juste sous la barre"},
 {v:237, t:"Classeur › Mes cartes : Voir, Trier et la vue sont affichés directement (plus de menus à ouvrir) ; la vue « Détaillée » est retirée"},

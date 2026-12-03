@@ -2110,7 +2110,7 @@ img.px.reveal{animation:stpRev .9s ease-out}
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="234";</script>
+<script>window.__APPV="235";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -7764,7 +7764,14 @@ function topHome(){
 
 /* ---------------- Onglets & langue ---------------- */
 /* l'onglet du bas qui s'allume pour chaque page : « Tout » appartient au Classeur, Jouer et Recherche à Plus */
-const TABOF = {extView:"colView", searchView:"homeView", playView:"homeView", topView:"homeView", rankView:"socialView", moreView:"homeView", alertView:"marketView", budgetView:"marketView"};
+/* Market : ouvert dans la bêta et pour Diwood ; dans la version publique, verrouillé pour les autres (onglet Stock comme avant) */
+const MK_OWNERS = ["diwood"];
+const MK_ON = (()=>{ if(window.__BETA) return true;
+  try{ return ["cote:","cote-beta:"].some(P=>{ const p = JSON.parse(localStorage.getItem(P+"rk")||"null"); return MK_OWNERS.includes(String(p?.name||"").trim().toLowerCase()); }); }catch(e){ return false; } })();
+const TABOF = {extView:"colView", searchView:"homeView", playView:"homeView", topView:"homeView", rankView:"socialView", moreView:"homeView", alertView:MK_ON?"marketView":"budgetView", budgetView:MK_ON?"marketView":"budgetView"};
+if(!MK_ON){ const t = document.querySelector('.tab[data-v="marketView"]');
+  if(t){ t.dataset.v = "budgetView"; t.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>Stock<i class="tbadge" id="alertBadge" hidden></i>`; }
+  const bk = document.getElementById("budToMk"); if(bk) bk.hidden = true; }
 const tabOf = v => TABOF[v] || v;
 const ALLV = ["homeView","extView","scanView","searchView","colView","alertView","playView","topView","rankView","budgetView","moreView","socialView","marketView"];
 /* ---------- Accueil : valeur totale, actions rapides, extensions en cours ---------- */
@@ -7844,6 +7851,7 @@ function renderHome(){
   $("#hLinks").querySelectorAll("[data-hsub]").forEach(b=>b.onclick=()=>openSub(b.dataset.hsub));
 }
 function selectTab(v){
+  if(v==="marketView" && !MK_ON) v = "budgetView";
   if(v==="rankView"){ SO.tab = "rank"; v = "socialView"; }   // le Classement vit maintenant dans Social
   if(v!=="colView" && COLV.sel) selEnd(false);   // la sélection de cartes ne suit pas dans les autres onglets
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.v===tabOf(v)));
@@ -9432,6 +9440,7 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:235, t:"Market réservé à la bêta pour l'instant : dans la version publique, l'onglet Stock reste en bas et « Proposer l'échange » laisse un commentaire comme avant"},
 {v:234, t:"Fiche carte : quand Cardmarket relie la carte à une autre version (ex. Méga-Rayquaza-ex 138/103), plus de faux prix « Vendues · France 2,86 € » ni « dès 1,00 € » : seule la cote du marché US convertie en euros reste, et le libellé le dit"},
 {v:233, t:"Mes cartes : plus de pastille de filtre vide « × » (ancien tri enregistré)"},
 {v:232, t:"Market : photo ou vidéo de la vraie carte obligatoire pour publier un échange ou une vente et pour envoyer une proposition (vidéo de 45 s et 20 Mo au plus), visibles dans le Fil et dans les messages"},
@@ -9604,7 +9613,7 @@ function fdAttHTML(x){
     const side = (c, l) => `<div class="side"${c?.id?` data-cid="${esc(c.id)}" role="button" tabindex="0"`:""}><small>${l}</small>${fdImg(c)}<b>${esc(c.name)}</b><span>${c.price!=null?bE(c.price):""}</span></div>`;
     h = `<div class="fd-trade">${side(a.give, "Il propose")}<div class="arr">⇄</div>${side(a.want, "Il cherche")}</div>
       <p class="fd-lab">${d!=null?`Écart de cote : ${bE(Math.abs(d))}`:""}${!mine && own.has(a.want.id)?`${d!=null?" · ":""}<b class="okc">Tu as ${esc(a.want.name)} ✓</b>`:""}</p>
-      ${mine?"":`<div class="fd-btns">${B("tprop","⇄ Échanger",1)}${B("tcounter","Contre-offre")}${B("dm","✉️")}</div>`}`;
+      ${mine?"":`<div class="fd-btns">${B("tprop",MK_ON?"⇄ Échanger":"Proposer l'échange",1)}${B("tcounter","Contre-offre")}${B("dm","✉️")}</div>`}`;
   }
   else if(x.tag==="talk" && a.card){ h = fdCardRow(a.card, "Carte partagée") + `<div class="fd-btns">${B("see","Voir la fiche")}</div>`; }
   else if((x.tag==="card" || x.tag==="want") && a.card){
@@ -9803,9 +9812,9 @@ function fdClick(e){ e.stopPropagation(); const b = e.currentTarget;
     if(a==="seecol"){ rkCollection(post.uid); return; }
     if(a==="pv"){ fdAct("pvote", post, {o:+b.dataset.o}); return; }
     if(a==="have"){ fdSendCm(post, "Je l'ai aussi ! 🙌"); return; }
-    if(a==="have2"){ mkPropose(post); return; }
+    if(a==="have2"){ if(!MK_ON){ fdSendCm(post, "Je l'ai ! On en parle ? 👋"); return; } mkPropose(post); return; }
     if(a==="int"){ fdSendCm(post, "Intéressé 👀"); return; }
-    if(a==="tprop"){ mkPropose(post); return; }
+    if(a==="tprop"){ if(!MK_ON){ fdSendCm(post, "Je te propose l'échange 🤝"); return; } mkPropose(post); return; }
     if(a==="tcounter"){ fdPick("col", "Ta contre-offre", c=>fdSendCm(post, "Contre-offre 🔄", c)); return; }
     if(a==="like") fdAct("like", post);
     else if(a==="ok"||a==="ko") fdAct("vote", post, {v:a});
@@ -10038,9 +10047,10 @@ function fdCompose(pre={}){
     if(m==="col") return fdColAtt();
     if(m==="open") return d.cards.length || d.prod || n(d.cost) ? {prod:d.prod.trim()||undefined, cost:n(d.cost), cards:d.cards} : undefined;
     if(m==="poll") return {opts:d.opts.map(o=>o.trim()).filter(Boolean)}; };
-  const needMedia = () => d.mode==="trade" || d.mode==="sell";
+  const needMedia = () => MK_ON && (d.mode==="trade" || d.mode==="sell");   // photo ou vidéo obligatoire seulement avec le Market
+  const hasMed = () => !needMedia() || !!(d.img || d.vid);
   const ok = () => { const m = d.mode, t = d.text.trim().length>2;
-    if(m==="trade") return !!(d.give && d.want && (d.img || d.vid)); if(m==="card" || m==="want") return !!d.card; if(m==="sell") return !!(d.card && n(d.ask) && (d.img || d.vid));
+    if(m==="trade") return !!(d.give && d.want && hasMed()); if(m==="card" || m==="want") return !!d.card; if(m==="sell") return !!(d.card && n(d.ask) && hasMed());
     if(m==="col") return fdColAtt().cards.length>0; if(m==="open") return d.cards.length>0 || !!d.img; if(m==="poll") return t && d.opts.filter(o=>o.trim()).length>=2;
     if(m==="talk") return t || !!d.img || !!d.card;
     return t || !!d.img; };

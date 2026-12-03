@@ -445,7 +445,7 @@ button.fd-av{padding:0;border:0;cursor:pointer}.fd-name{cursor:pointer}
 .fltbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .fltbar button{font:600 12px/1 var(--f-body);padding:7px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--border-yellow) 50%,transparent);background:color-mix(in srgb,var(--border-yellow) 14%,transparent);color:var(--fg)}
 .fltbar button::after{content:" ✕";opacity:.6}
-.colset{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.colset{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;overflow:clip}
 .colhead{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;text-align:left}
 .colhead .t{flex:1;min-width:0}
 .colhead .n{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1057,7 +1057,7 @@ button.fd-av{padding:0;border:0;cursor:pointer}.fd-name{cursor:pointer}
 .serie.closed h2.sh2 svg{transform:rotate(-90deg)}
 .serie.closed>.srows,.serie.closed>.stiles,.serie.closed>.scards,.serie.closed>.colset{display:none}
 .srows{display:flex;flex-direction:column;gap:8px}
-.srow2{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 12px;padding:10px 12px 10px 10px;border-radius:14px;background:var(--panel);border:1px solid color-mix(in srgb,var(--fg) 10%,transparent);cursor:pointer;position:relative;overflow:hidden}
+.srow2{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 12px;padding:10px 12px 10px 10px;border-radius:14px;background:var(--panel);border:1px solid color-mix(in srgb,var(--fg) 10%,transparent);cursor:pointer;position:relative;overflow:hidden;overflow:clip}
 .srow2:active{transform:scale(.99)}
 .srow2 .t{min-width:0;display:flex;flex-direction:column;gap:3px}
 .srow2 .t b{font:700 15px/1.2 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2106,6 +2106,15 @@ img.px.reveal{animation:stpRev .9s ease-out}
 @keyframes vinL{from{transform:translateX(-38%);opacity:.35}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.view.in-r,.view.in-l,.sheet.in-r,.sheet.in-l{animation:none}}
 
+
+/* ---------- Classeur : ouvrir / replier une extension ---------- */
+#colList .colset.open>.colfold.top{position:sticky;top:var(--colStick,0px);z-index:4;background:color-mix(in srgb,var(--panel) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
+#colList .colset.opening>.cgrid{animation:cgIn .22s ease-out}
+@keyframes cgIn{from{opacity:0;transform:translateY(-8px)}}
+#colList .colset.flash{animation:csFlash .7s ease-out}
+@keyframes csFlash{0%{box-shadow:0 0 0 2px var(--border-yellow)}100%{box-shadow:0 0 0 2px transparent}}
+#colList .ctile{content-visibility:auto;contain-intrinsic-size:auto 160px}
+@media (prefers-reduced-motion:reduce){#colList .colset.opening>.cgrid,#colList .colset.flash{animation:none}}
 /* ---------- Cibles tactiles : au moins 44 × 44 px sous le doigt (recommandation Apple), sans changer le dessin ----------
    les petits boutons gardent leur taille visible ; une zone invisible (::before) agrandit la surface qu'on peut toucher */
 .hbi,.lseg,#colView .clshead .hicon,[data-cls3],#scanView .chip,.mk-tabs button,.mk-f button,.so-fil,.so-tr,.so-dm,.fd-name,.fd-more,.fd-act button,
@@ -2151,7 +2160,7 @@ details:not(.dd)>summary{padding-block:14px;margin-block:-14px}   /* ligne « Co
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="237";</script>
+<script>window.__APPV="238";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -3780,16 +3789,22 @@ function colTile(c, own){
   return `<button class="ctile ${own?"have":"miss"}${gn?" gone gone-"+gn.k:""}" data-id="${esc(c.id)}" aria-label="${esc(c.name)} ${esc(c.localId)}${own?", possédée":gn?", "+GONE_L[gn.k].toLowerCase():", manquante"}"><span class="im${tileFoil(c)}"${gn?` data-gl="${GONE_L[gn.k]}"`:""}><span class="nm0">${esc(c.name)}</span>${pic}${own?.ed?.["1ed"]>0?`<span class="edb">1re éd.</span>`:own?.ed?.sl>0?`<span class="edb">Shadowless</span>`:""}${(()=>{ const l = ownLgs(own).map(([k])=>k).filter(k=>k!=="FR"); return l.length ? `<span class="lgb">${esc(l.join(" · "))}</span>` : ""; })()}${q>0?`<span class="ownq" title="Tu en as ${q}">×${q}</span>`:""}</span><span class="nm">${esc(c.name)}</span><span class="mt"><span class="no">${esc(c.localId)}</span>${px}</span>${own?(()=>{ const p = pnlOf(own); return p ? `<span class="tpnl ${pnlCls(p)}" title="PnL : ${esc(pnlTxt(p))} (achat ${esc(eurS(own.buy))})">${esc(pnlTxt(p))}</span>` : ""; })():""}</button>`;
 }
 // replier une série ouverte (boutons en haut et en bas) : la série reste à l'écran, juste sous la barre du haut
+function colScroller(el){ let sc = el.parentElement; while(sc && sc!==document.body && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement; return sc && sc!==document.body ? sc : null; }
+function colStick(list){ const bar = list.querySelector(".lbar"); list.style.setProperty("--colStick", (bar ? bar.offsetHeight - 1 : 0) + "px"); }
 function colFold(box){
   if(!box || !box.classList.contains("open")) return;
-  box.classList.remove("open"); box.setAttribute("aria-expanded", "false");
+  const sc = colScroller(box), bar = box.closest("#colList")?.querySelector(".lbar");
+  const stick = sc ? (bar ? Math.max(0, bar.getBoundingClientRect().bottom - sc.getBoundingClientRect().top) : 0) + 8 : 0;
+  const wasAbove = sc && box.getBoundingClientRect().top - sc.getBoundingClientRect().top < stick;
+  box.classList.remove("open","opening"); box.setAttribute("aria-expanded", "false");
   const m = box.querySelector("[data-min]"); if(m){ m.innerHTML = PLUS_SVG; m.setAttribute("aria-label", "Déplier"); }
-  COLV.open[box.dataset.set] = false;
-  let sc = box.parentElement; while(sc && sc!==document.body && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
-  if(!sc || sc===document.body) return box.scrollIntoView({block:"start"});
-  const head = (sc.querySelector(".lbar")?.offsetHeight || 0) + 10;
-  const y = sc.scrollTop + box.getBoundingClientRect().top - sc.getBoundingClientRect().top - head;
-  if(y < sc.scrollTop) sc.scrollTop = Math.max(0, y);   // sans animation : pas de saut pendant que la liste rétrécit
+  COLV.open[box.dataset.set] = false; store.set("colOpen", COLV.open);
+  if(sc && wasAbove){   // l'en-tête était passé sous la barre : on le ramène juste dessous
+    const y = sc.scrollTop + box.getBoundingClientRect().top - sc.getBoundingClientRect().top - stick;
+    sc.style.overflowY = "hidden"; sc.scrollTop = Math.max(0, y);   // coupe l'élan du défilement sur iPhone, sinon la page continue de glisser
+    requestAnimationFrame(()=>{ sc.style.overflowY = ""; });
+  } else if(!sc) box.scrollIntoView({block:"nearest"});
+  box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
 }
 async function renderCol(){
   const col = getCol(), list = $("#colList"), gen = ++COLV.gen;
@@ -3854,14 +3869,15 @@ async function renderCol(){
       return setCardHTML(s, {own: OWNI.get(s.id), cls:"colset"+(open?" open":""), plus:!open, value: val?eurS(val):"", attrs:` role="button" tabindex="0" aria-expanded="${open}"`, inner:`<button class="colfold top" type="button" data-fold><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>Replier</button><div class="cgrid"></div><button class="colfold" type="button" data-fold><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>Replier ${esc(s.name)}</button>`});
     }).join("")}</section>`).join("");
   list.querySelectorAll("[data-csort]").forEach(b=>b.onclick=()=>{ COLV.sort = b.dataset.csort; store.set("colSort", COLV.sort); renderCol(); });
-  bindLbar(list);
+  bindLbar(list); colStick(list);
   bindColAll(list);
   list.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{ COLV.view = b.dataset.view; store.set("colViewMode2", COLV.view); renderCol(); });
   list.querySelectorAll(".colset [data-fold]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); colFold(b.closest(".colset")); });
   list.querySelectorAll(".colset").forEach(box=>box.onclick=e=>{
     if(e.target.closest(".cgrid,[data-fold]")) return;
     const h = box, id = box.dataset.set, open = !box.classList.contains("open");
-    box.classList.toggle("open", open); h.setAttribute("aria-expanded", open);
+    if(!open){ colFold(box); return; }
+    box.classList.add("open","opening"); h.setAttribute("aria-expanded", open); setTimeout(()=>box.classList.remove("opening"), 260);
     const m = box.querySelector("[data-min]"); if(m){ m.innerHTML = open?MIN_SVG:PLUS_SVG; m.setAttribute("aria-label", open?"Replier":"Déplier"); }
     COLV.open[id] = open; store.set("colOpen", COLV.open);
     if(open && !box.querySelector(".cgrid").childElementCount) fillColSet(box, by.get(id), gen);
@@ -3973,8 +3989,7 @@ async function fillColSet(box, own, gen){
     cfSort(l, ownById);
     box.hidden = (!!q || cfNarrow()) && !l.length;
     const sec = box.closest(".serie"); if(sec) sec.hidden = [...sec.querySelectorAll(".colset")].every(x=>x.hidden);
-    grid.innerHTML = l.map(c=>colTile(c, ownById.get(c.id))).join(""); wishMarks(grid);
-    grid.querySelectorAll(".ctile").forEach(b=>{
+    const bind = root => root.querySelectorAll(".ctile:not([data-b])").forEach(b=>{ b.dataset.b = 1;
       selMark(b);
       // mode sélection : chaque toucher ajoute un exemplaire (×1, ×2, ×3…), le « − » en retire un
       b.onclick = e=>{ if(COLV.sel){ const id = b.dataset.id, n = COLV.sel.get(id) || 0;
@@ -3982,6 +3997,13 @@ async function fillColSet(box, own, gen){
           selMark(b); selBar(); try{ navigator.vibrate?.(6); }catch(x){} }
         else showCard(b.dataset.id, []); };
     });
+    const FIRST = 24;
+    grid.innerHTML = l.slice(0, FIRST).map(c=>colTile(c, ownById.get(c.id))).join(""); wishMarks(grid); bind(grid);
+    let k = FIRST; const g0 = COLV.gen;
+    const more = ()=>{ if(k >= l.length || g0!==COLV.gen || !grid.isConnected) return;
+      grid.insertAdjacentHTML("beforeend", l.slice(k, k+60).map(c=>colTile(c, ownById.get(c.id))).join("")); k += 60; wishMarks(grid); bind(grid);
+      requestAnimationFrame(more); };
+    requestAnimationFrame(more);
   };
   if(!COLV.pdx){ draw(mine); return; }
   // extension déjà chargée : on redessine tout de suite, sans passer par le rond de chargement (sinon la page saute)
@@ -9481,6 +9503,7 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:238, t:"Classeur : ouvrir une extension est fluide (cartes affichées par paquets, apparition douce) ; « Replier » reste collé en haut pendant qu'on descend dans la série, et replier ramène la série juste sous la barre sans glissade"},
 {v:237, t:"Classeur › Mes cartes : Voir, Trier et la vue sont affichés directement (plus de menus à ouvrir) ; la vue « Détaillée » est retirée"},
 {v:236, t:"Boutons tactiles recalibrés : chaque bouton offre au moins 44 × 44 px sous le doigt (en-tête, Classeur, Scanner, Market, Fil, fiche carte), sans changer le dessin"},
 {v:235, t:"Market réservé à la bêta pour l'instant : dans la version publique, l'onglet Stock reste en bas et « Proposer l'échange » laisse un commentaire comme avant"},

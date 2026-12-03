@@ -1208,6 +1208,17 @@ button.fd-av{padding:0;border:0;cursor:pointer}.fd-name{cursor:pointer}
 .csum strong{font:800 22px/1 var(--f-display);color:var(--fg);font-variant-numeric:tabular-nums}
 .csum .up{color:var(--up);font-weight:700}.csum .down{color:var(--down);font-weight:700}
 #colList .lbarA{padding-top:10px;padding-bottom:12px}
+#colList .lbarI{display:flex;flex-direction:column;gap:8px}
+#colList .lIr{display:flex;align-items:center;gap:8px;min-width:0}
+#colList .lIl{flex:none;width:38px;font:700 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#colList .lIs{display:flex;gap:3px;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line);min-width:0}
+#colList .lIsc{overflow-x:auto;scrollbar-width:none;flex:1}#colList .lIsc button{flex:1 0 auto;padding:0 8px}#colList .lIsc::-webkit-scrollbar{display:none}
+#colList .lIv{margin-left:auto;flex:none}
+#colList .lIs button{flex:none;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:none;color:var(--fg);border-radius:999px;padding:0 11px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;position:relative}
+#colList .lIs button::before{content:"";position:absolute;inset:-3px -1px}
+#colList .lIv button{width:40px;padding:0}#colList .lIs button svg{width:18px;height:18px}
+#colList .lIs button[aria-pressed="true"]{background:var(--border-yellow);color:var(--on-acc,#160c2c)}
+
 #colList .lAr{display:flex;gap:7px;flex-wrap:nowrap}#colList .lbV{margin-left:auto;padding-inline:12px}#colList .lbV svg{width:18px;height:18px;color:var(--border-yellow)}
 #colList .lbA{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:9px 11px;font:600 13px/1 inherit;min-width:0;font-family:inherit;white-space:nowrap}
 #colList .lbA b{color:var(--border-yellow);font-weight:800}#colList .lbA i{font-style:normal;opacity:.7;font-size:11px;transition:transform .2s}
@@ -2140,7 +2151,7 @@ details:not(.dd)>summary{padding-block:14px;margin-block:-14px}   /* ligne « Co
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="236";</script>
+<script>window.__APPV="237";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -3650,7 +3661,7 @@ function addToCol(c, ed=null, lg=null, cond=null, quiet=false){
 }
 /* la grille de l'extension ouverte suit la collection (pastille ×N) */
 function refreshSetTiles(){ try{ if(EX.set && EX.cards?.length && document.getElementById("cgrid")) renderTiles(); }catch(e){} }
-const COLV = {pdx: store.get("colPdx", true), q:"", open: {}, gen:0, sets:new Map(), done:new Map(), view: store.get("colViewMode2","folders"), fold:{ser:null, set:null}, sort: store.get("colSort","serie")};
+const COLV = {pdx: store.get("colPdx", true), q:"", open: {}, gen:0, sets:new Map(), done:new Map(), view: (v=>v==="detail"?"compact":v)(store.get("colViewMode2","folders")), fold:{ser:null, set:null}, sort: store.get("colSort","serie")};
 COLV.all = store.get("colAll", true); // Mes cartes = toutes les extensions (les tiennes avec leur avancement), l'ancien onglet Extensions est fondu ici
 const CSORT = [["serie","Par série"],["value","Valeur"],["prog","Avancement"],["recent","Récentes"]];
 if(!CSORT.some(x=>x[0]===COLV.sort)) COLV.sort = "serie";   // tri inconnu (ancienne valeur) : on ne reste pas bloqué sur « Rangement… »
@@ -3714,7 +3725,7 @@ async function openColFilters(){
   const sg = (k, cur, l) => `<div class="seg" role="group" style="flex-wrap:wrap">${l.map(([v,t])=>`<button data-${k}="${v}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join("")}</div>`;
   $("#sheetBody").innerHTML = `<div class="fltform">
     <div><h4>Ranger les extensions</h4>${sg("xs", COLV.sort, CSORT.map(([k,l])=>[k, l.replace("Par série","Par série")]))}</div>
-    <div><h4>Affichage</h4>${sg("xv", COLV.view, [["folders","Dossiers"],["compact","Liste"],["detail","Détaillée"]])}</div>
+    <div><h4>Affichage</h4>${sg("xv", COLV.view, [["folders","Dossiers"],["compact","Liste"]])}</div>
     <div><h4>Cartes manquantes</h4>${sg("xp", COLV.pdx, [[true,"Affichées"],[false,"Cachées"]])}</div>
     <div><h4>Langue</h4><select id="cfL"><option value="">Toutes les langues</option>${Object.entries(CARD_LG).map(([k,t])=>`<option value="${k}" ${CF.lg===k?"selected":""}>${t}</option>`).join("")}</select></div>
     <div><h4>Afficher</h4>${seg("fs",[["all","Toutes"],["own","Possédées"],["miss","Manquantes"]])}${!COLV.pdx?`<p class="fine" style="margin:6px 0 0">« Manquantes » demande le mode Pokédex.</p>`:""}</div>
@@ -3833,7 +3844,7 @@ async function renderCol(){
   const SD = store.get("setDates", {}), serDate = {}, OWNI = ownIndex();
   if(!RAR.d) loadRar().then(d=>{ if(d && gen===COLV.gen && !$("#colView").hidden) renderCol(); });
   for(const se of EX.series||[]) serDate[se.name] = se.date;
-  const cbar = true ? lbarMini() : `<div class="lbar"><div class="lrow"><div class="csort">${CSORT.map(([k,l])=>`<button data-csort="${k}" aria-pressed="${COLV.sort===k}">${l}</button>`).join("")}</div>${vtogHTML(COLV.view, ["folders","compact","detail"])}</div>${`<div class="lrow"><div class="csort csfull" role="group" aria-label="Extensions affichées"><button data-call="1" aria-pressed="${!!COLV.all}">Toutes les extensions</button><button data-call="0" aria-pressed="${!COLV.all}">Seulement les miennes</button></div></div>`}</div>`;
+  const cbar = true ? lbarMini() : `<div class="lbar"><div class="lrow"><div class="csort">${CSORT.map(([k,l])=>`<button data-csort="${k}" aria-pressed="${COLV.sort===k}">${l}</button>`).join("")}</div>${vtogHTML(COLV.view, ["folders","compact"])}</div>${`<div class="lrow"><div class="csort csfull" role="group" aria-label="Extensions affichées : toutes ou seulement les miennes"><button data-call="1" aria-pressed="${!!COLV.all}">Toutes les extensions</button><button data-call="0" aria-pressed="${!COLV.all}">Seulement les miennes</button></div></div>`}</div>`;
   if(COLV.view==="folders" && !q && !(CF.rarity || CF.type || CF.cat || CF.pmin!=null || CF.pmax!=null)){ colFolders(groups, by, OWNI, gen, list); return; }
   list.innerHTML = cbar + groups.map(g=>`<section class="serie"><h2><span>${esc(g.name)}${serDate[g.name]?` <em class="sdate">· depuis ${esc(fmtMonth(serDate[g.name]))}</em>`:""}</span><span>${g.sets.reduce((a,s)=>a+by.get(s.id).length,0)}</span></h2>${
     g.sets.map(s=>{
@@ -3874,13 +3885,13 @@ async function renderCol(){
 // barre « Ranger » : trois boutons qui disent ce qu'ils règlent ; un appui ouvre ses choix juste dessous
 const SORT_PH = {serie:"par série", value:"par valeur de ta collection", prog:"par avancement", recent:"les plus récentes d'abord"};
 const VIEW_L = {folders:"Dossiers", compact:"Liste", detail:"Détail"};
-function lbarMini(){
-  const o = COLV.barOpen, sl = (CSORT.find(x=>x[0]===COLV.sort)||CSORT[0])[1].replace("Par série","Série");
-  const b = (k, lab, val, ico="") => `<button class="lbA" data-lbo="${k}" aria-expanded="${o===k}">${ico}${lab}${lab?" : ":""}<b>${val}</b> <i>▾</i></button>`;
-  const opts = o==="voir" ? `<button data-call="1" aria-pressed="${!!COLV.all}">Toutes les extensions</button><button data-call="0" aria-pressed="${!COLV.all}">Seulement celles où j'ai des cartes</button>`
-    : o==="trier" ? CSORT.map(([k])=>`<button data-csort="${k}" aria-pressed="${COLV.sort===k}">${{serie:"Par série", value:"Valeur de ma collection", prog:"Avancement", recent:"Date de sortie (récentes d'abord)"}[k]}</button>`).join("")
-    : o==="vue" ? ["folders","compact","detail"].map(v=>`<button data-view="${v}" aria-pressed="${COLV.view===v}">${VIEW_ICO[v]}${VIEW_L[v]}</button>`).join("") : "";
-  return `<div class="lbar lbarA"><div class="lAr">${b("voir","Voir", COLV.all?"Toutes":"Les miennes")}${b("trier","Trier", sl)}<button class="lbA lbV" data-lbo="vue" aria-expanded="${o==="vue"}" aria-label="Vue : ${VIEW_L[COLV.view]||"Dossiers"}">${VIEW_ICO[COLV.view]||""}<i>▾</i></button></div>${opts?`<div class="lAo">${opts}</div>`:""}</div>`;
+function lbarMini(){   // tout est affiché d'un coup : pas de menu à ouvrir
+  const P = (attr, v, cur, t) => `<button ${attr}="${v}" aria-pressed="${cur}">${t}</button>`;
+  return `<div class="lbar lbarA lbarI">
+    <div class="lIr"><span class="lIl">Voir</span><div class="lIs" role="group" aria-label="Extensions affichées : toutes ou seulement les miennes">${P("data-call","1",!!COLV.all,"Toutes")}${P("data-call","0",!COLV.all,"Les miennes")}</div>
+      <div class="lIs lIv" role="group" aria-label="Vue">${["folders","compact"].map(v=>`<button data-view="${v}" aria-pressed="${COLV.view===v}" aria-label="${VIEW_L[v]}" title="${VIEW_L[v]}">${VIEW_ICO[v]}</button>`).join("")}</div></div>
+    <div class="lIr"><span class="lIl">Trier</span><div class="lIs lIsc" role="group" aria-label="Ranger les extensions">${CSORT.map(([k])=>P("data-csort",k,COLV.sort===k,{serie:"Série", value:"Valeur", prog:"Avancement", recent:"Récentes"}[k])).join("")}</div></div>
+  </div>`;
 }
 function bindLbar(list){
   list.querySelectorAll("[data-lbo]").forEach(b=>b.onclick=()=>{ COLV.barOpen = COLV.barOpen===b.dataset.lbo ? null : b.dataset.lbo; renderCol(); });
@@ -3909,7 +3920,7 @@ function colFolders(groups, by, OWNI, gen, list){
   if(!s && COLV.sel) selEnd(false);
   const s0 = !!s;
   // rangement ET disposition toujours visibles en haut du Classeur, à tous les niveaux des dossiers
-  const vbar = !s0 ? lbarMini() : `<div class="lbar"><div class="lrow"><span class="lbl">${s0?"Disposition":"Ranger · Disposition"}</span>${s0?"":`<button class="lbc" data-lbc aria-label="Replier">Fermer</button>`}${vtogHTML(COLV.view, ["folders","compact","detail"])}</div>${s0?"":`<div class="lrow"><div class="csort csfull" role="group" aria-label="Extensions affichées"><button data-call="1" aria-pressed="${!!COLV.all}">Toutes les extensions</button><button data-call="0" aria-pressed="${!COLV.all}">Seulement les miennes</button></div></div>`}${s0?"":`<div class="lrow"><div class="csort csfull">${CSORT.map(([k,l])=>`<button data-csort="${k}" aria-pressed="${COLV.sort===k}">${l}</button>`).join("")}</div></div>`}</div>`;
+  const vbar = !s0 ? lbarMini() : `<div class="lbar"><div class="lrow"><span class="lbl">${s0?"Disposition":"Ranger · Disposition"}</span>${s0?"":`<button class="lbc" data-lbc aria-label="Replier">Fermer</button>`}${vtogHTML(COLV.view, ["folders","compact"])}</div>${s0?"":`<div class="lrow"><div class="csort csfull" role="group" aria-label="Extensions affichées : toutes ou seulement les miennes"><button data-call="1" aria-pressed="${!!COLV.all}">Toutes les extensions</button><button data-call="0" aria-pressed="${!COLV.all}">Seulement les miennes</button></div></div>`}${s0?"":`<div class="lrow"><div class="csort csfull">${CSORT.map(([k,l])=>`<button data-csort="${k}" aria-pressed="${COLV.sort===k}">${l}</button>`).join("")}</div></div>`}</div>`;
   const xsort = vbar;
   if(s){
     // une extension ouverte : avancement, filtre Toutes / Possédées / Manquantes, puis les cartes
@@ -9470,6 +9481,7 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:237, t:"Classeur › Mes cartes : Voir, Trier et la vue sont affichés directement (plus de menus à ouvrir) ; la vue « Détaillée » est retirée"},
 {v:236, t:"Boutons tactiles recalibrés : chaque bouton offre au moins 44 × 44 px sous le doigt (en-tête, Classeur, Scanner, Market, Fil, fiche carte), sans changer le dessin"},
 {v:235, t:"Market réservé à la bêta pour l'instant : dans la version publique, l'onglet Stock reste en bas et « Proposer l'échange » laisse un commentaire comme avant"},
 {v:234, t:"Fiche carte : quand Cardmarket relie la carte à une autre version (ex. Méga-Rayquaza-ex 138/103), plus de faux prix « Vendues · France 2,86 € » ni « dès 1,00 € » : seule la cote du marché US convertie en euros reste, et le libellé le dit"},

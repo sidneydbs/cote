@@ -2094,6 +2094,36 @@ img.px.reveal{animation:stpRev .9s ease-out}
 @keyframes vinR{from{transform:translateX(38%);opacity:.35}to{transform:none;opacity:1}}
 @keyframes vinL{from{transform:translateX(-38%);opacity:.35}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.view.in-r,.view.in-l,.sheet.in-r,.sheet.in-l{animation:none}}
+
+/* ---------- Cibles tactiles : au moins 44 × 44 px sous le doigt (recommandation Apple), sans changer le dessin ----------
+   les petits boutons gardent leur taille visible ; une zone invisible (::before) agrandit la surface qu'on peut toucher */
+.hbi,.lseg,#colView .clshead .hicon,[data-cls3],#scanView .chip,.mk-tabs button,.mk-f button,.so-fil,.so-tr,.so-dm,.fd-name,.fd-more,.fd-act button,
+#colMinus,#colPlus,[data-hp],#budToMk,.fd-dm{position:relative}
+.hbi::before,.lseg::before,#colView .clshead .hicon::before,[data-cls3]::before,#scanView .chip::before,.mk-tabs button::before,.mk-f button::before,
+.so-fil::before,.so-tr::before,.so-dm::before,.fd-name::before,.fd-more::before,.fd-act button::before,#colMinus::before,#colPlus::before,[data-hp]::before,#budToMk::before,.fd-dm::before{
+  content:"";position:absolute;inset:-3px;border-radius:inherit}
+.lseg::before{inset:-7px -2px}
+#colView .clshead .hicon::before{inset:-4px}
+[data-cls3]::before{inset:-6px -2px}
+#scanView .chip::before{inset:-7px -4px}
+.mk-tabs button::before{inset:-6px -3px}
+.mk-f button::before{inset:-9px -3px}.mk-f{row-gap:12px}
+.so-fil::before{inset:-6px -2px}.so-tr::before,.so-dm::before{inset:-1px -1px}
+.fd-name::before{inset:-14px -6px}
+.fd-more::before{inset:-13px -10px}
+.fd-act button::before{inset:-13px -7px}
+#colMinus::before,#colPlus::before{inset:-6px}
+.colqty{margin-top:14px}   /* les zones agrandies de − et + ne mordent plus sur « Je la veux » */
+[data-hp]::before{inset:-4px -1px}
+#budToMk::before{inset:-10px -6px}
+.fd-dm::before{inset:-12px -6px}
+/* là où il y a la place : la vraie taille passe à 44 px */
+.fltform .seg button,.fltform input,.fltform select{min-height:44px}
+details.dd>summary{min-height:44px;box-sizing:border-box}
+.lbA,#mkPub,#pxAlBtn,.fd-live,[data-ff],.fd-btns button,#budBell,#buyIn{min-height:44px;box-sizing:border-box}
+#budBell{min-width:44px}
+button.ok[data-fa],button.ko[data-fa],.ddm button{min-height:44px;box-sizing:border-box}
+details:not(.dd)>summary{padding-block:14px;margin-block:-14px}   /* ligne « Comment c'est calculé ? » : zone de toucher plus haute, même place */
 </style>
 </head>
 <body>
@@ -2110,7 +2140,7 @@ img.px.reveal{animation:stpRev .9s ease-out}
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="235";</script>
+<script>window.__APPV="236";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -9440,6 +9470,7 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:236, t:"Boutons tactiles recalibrés : chaque bouton offre au moins 44 × 44 px sous le doigt (en-tête, Classeur, Scanner, Market, Fil, fiche carte), sans changer le dessin"},
 {v:235, t:"Market réservé à la bêta pour l'instant : dans la version publique, l'onglet Stock reste en bas et « Proposer l'échange » laisse un commentaire comme avant"},
 {v:234, t:"Fiche carte : quand Cardmarket relie la carte à une autre version (ex. Méga-Rayquaza-ex 138/103), plus de faux prix « Vendues · France 2,86 € » ni « dès 1,00 € » : seule la cote du marché US convertie en euros reste, et le libellé le dit"},
 {v:233, t:"Mes cartes : plus de pastille de filtre vide « × » (ancien tri enregistré)"},

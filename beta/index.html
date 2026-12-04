@@ -2147,7 +2147,7 @@ button.btn[data-g]{position:relative}button.btn[data-g]::before{content:"";posit
 #pfShare::before,.fc-tbtn::before{content:"";position:absolute;inset:-2px;border-radius:inherit}
 .fc-add::before,#bsAdd::before{content:"";position:absolute;inset:-4px -1px;border-radius:inherit}
 /* ---------- Classeur : ouvrir / replier une extension ---------- */
-#colList .colset.open>.colfold.top{position:sticky;top:var(--colStick,0px);z-index:4;background:color-mix(in srgb,var(--panel) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
+#colList .colset{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #colList .colset.opening>.cgrid{animation:cgIn .16s linear}
 @keyframes cgIn{from{opacity:0}}   /* fondu seul : rien ne bouge */
 @media (prefers-reduced-motion:reduce){#colList .colset.opening>.cgrid{animation:none}}
@@ -2196,7 +2196,7 @@ details:not(.dd)>summary{padding-block:14px;margin-block:-14px}   /* ligne « Co
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="243";</script>
+<script>window.__APPV="245";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -3904,7 +3904,7 @@ async function renderCol(){
   for(const se of EX.series||[]) serDate[se.name] = se.date;
   const cbar = true ? lbarMini() : `<div class="lbar"><div class="lrow"><div class="csort">${CSORT.map(([k,l])=>`<button data-csort="${k}" aria-pressed="${COLV.sort===k}">${l}</button>`).join("")}</div>${vtogHTML(COLV.view, ["folders","compact"])}</div>${`<div class="lrow"><div class="csort csfull" role="group" aria-label="Extensions affichées : toutes ou seulement les miennes"><button data-call="1" aria-pressed="${!!COLV.all}">Toutes les extensions</button><button data-call="0" aria-pressed="${!COLV.all}">Seulement les miennes</button></div></div>`}</div>`;
   if(COLV.view==="folders" && !q && !(CF.rarity || CF.type || CF.cat || CF.pmin!=null || CF.pmax!=null)){ colFolders(groups, by, OWNI, gen, list); return; }
-  list.innerHTML = cbar + groups.flatMap(g=>g.runs || [g]).map(g=>`<section class="serie"><h2><span>${esc(g.name)}${serDate[g.name]?` <em class="sdate">· depuis ${esc(fmtMonth(serDate[g.name]))}</em>`:""}</span><span>${g.sets.reduce((a,s)=>a+by.get(s.id).length,0)}</span></h2>${
+  list.innerHTML = cbar + (COLV.all && !q ? upcomingHTML("") : "") + groups.flatMap(g=>g.runs || [g]).map(g=>`<section class="serie"><h2><span>${esc(g.name)}${serDate[g.name]?` <em class="sdate">· depuis ${esc(fmtMonth(serDate[g.name]))}</em>`:""}</span><span>${g.sets.reduce((a,s)=>a+by.get(s.id).length,0)}</span></h2>${
     g.sets.map(s=>{
       const own = by.get(s.id), val = own.reduce((a,x)=>a+(x.price||0)*x.qty,0);
       if(COLV.view==="compact"){ const op = COLV.open[s.id]===true; return setRowHTML(s, OWNI.get(s.id), {cls:"colset"+(op?" open":""), value: val?eurS(val):"", attrs:` aria-expanded="${op}"`, inner:`<button class="colfold top" type="button" data-fold><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>Replier</button><div class="cgrid"></div><button class="colfold" type="button" data-fold><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>Replier ${esc(s.name)}</button>`}); }
@@ -3913,17 +3913,37 @@ async function renderCol(){
     }).join("")}</section>`).join("");
   list.querySelectorAll("[data-csort]").forEach(b=>b.onclick=()=>{ COLV.sort = b.dataset.csort; store.set("colSort", COLV.sort); renderCol(); });
   bindLbar(list); colStick(list);
+  list.querySelectorAll("[data-upc]").forEach(b=>b.onclick=()=>showUpcoming(b.dataset.upc));
   bindColAll(list);
   list.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{ COLV.view = b.dataset.view; store.set("colViewMode2", COLV.view); renderCol(); });
-  list.querySelectorAll(".colset [data-fold]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); colFold(b.closest(".colset")); });
-  list.querySelectorAll(".colset").forEach(box=>box.onclick=e=>{
-    if(e.target.closest(".cgrid,[data-fold]")) return;
+  list.querySelectorAll(".colset [data-fold]").forEach(b=>{
+    const go = ()=>{ const now = Date.now(); if(now - (COLV.lastTog||0) < 380) return; COLV.lastTog = now; colFold(b.closest(".colset")); };
+    let d = null;
+    b.addEventListener("pointerdown", e=>{ e.stopPropagation(); d = {x:e.clientX, y:e.clientY, t:Date.now()}; });
+    b.addEventListener("pointerup", e=>{ e.stopPropagation(); if(!d) return; const ok = Math.abs(e.clientX-d.x) < 12 && Math.abs(e.clientY-d.y) < 12 && Date.now()-d.t < 700; d = null; if(ok){ b._tap = Date.now(); go(); } });
+    b.addEventListener("pointercancel", ()=>{ d = null; });
+    b.onclick = e=>{ e.stopPropagation(); if(Date.now()-(b._tap||0) < 800) return; go(); };
+  });
+  // ouvrir / fermer : décidé au relâcher du doigt sur l'en-tête (le « clic » d'un grand bloc qui change de taille
+  // tombe parfois à côté sur iPhone), une seule bascule à la fois (un double appui n'ouvre pas la série suivante)
+  const toggle = box=>{
+    const now = Date.now(); if(now - (COLV.lastTog||0) < 380) return; COLV.lastTog = now;
     const h = box, id = box.dataset.set, open = !box.classList.contains("open");
     if(!open){ colFold(box); return; }
     box.classList.add("open","opening"); h.setAttribute("aria-expanded", open); setTimeout(()=>box.classList.remove("opening"), 260);
     const m = box.querySelector("[data-min]"); if(m){ m.innerHTML = open?MIN_SVG:PLUS_SVG; m.setAttribute("aria-label", open?"Replier":"Déplier"); }
     COLV.open[id] = open; store.set("colOpen", COLV.open);
     if(open && !box.querySelector(".cgrid").childElementCount) fillColSet(box, by.get(id), gen);
+  };
+  list.querySelectorAll(".colset").forEach(box=>{
+    let d = null;
+    const skip = t => t.closest(".cgrid,[data-fold]");
+    box.addEventListener("pointerdown", e=>{ d = skip(e.target) ? null : {x:e.clientX, y:e.clientY, t:Date.now()}; });
+    box.addEventListener("pointercancel", ()=>{ d = null; });
+    box.addEventListener("pointerup", e=>{ if(!d) return; const ok = Math.abs(e.clientX-d.x) < 12 && Math.abs(e.clientY-d.y) < 12 && Date.now()-d.t < 700; d = null;
+      if(ok){ box._tap = Date.now(); toggle(box); } });
+    box.onclick = e=>{ if(skip(e.target) || Date.now()-(box._tap||0) < 800) return; toggle(box); };   // clavier, lecteur d'écran
+    box.onkeydown = e=>{ if((e.key==="Enter" || e.key===" ") && e.target===box){ e.preventDefault(); toggle(box); } };
   });
   for(const box of list.querySelectorAll(".colset")){
     const id = box.dataset.set;
@@ -3996,7 +4016,7 @@ function colFolders(groups, by, OWNI, gen, list){
       const st = setStats(x, OWNI.get(x.id)), v = val(x); return fSetHTML(x, `${st.have}/${st.total||"?"}`, st.pc, `data-cfset="${esc(x.id)}"${by.get(x.id).length?"":" data-none"}`); }).join("")}</div>`;
   } else if(flat){
     const tiles = l => l.map(x=>{ const st = setStats(x, OWNI.get(x.id)); return fSetHTML(x, `${st.have}/${st.total||"?"}`, st.pc, `data-cfset="${esc(x.id)}"${by.get(x.id).length?"":" data-none"}`); }).join("");
-    inner = xsort + `<div class="fhead"><span>${COLV.all?"Extensions":"Mes extensions"} · ${SORT_PH[COLV.sort]||esc(g.name.toLowerCase())}</span><b>${g.sets.length}</b></div>`
+    inner = xsort + (COLV.all ? upcomingHTML("") : "") + `<div class="fhead"><span>${COLV.all?"Extensions":"Mes extensions"} · ${SORT_PH[COLV.sort]||esc(g.name.toLowerCase())}</span><b>${g.sets.length}</b></div>`
       + (g.runs ? g.runs.map(r=>`<h3 class="fser"><span>${esc(r.name)}</span><b>${r.sets.length}</b></h3><div class="tgrid">${tiles(r.sets)}</div>`).join("") : `<div class="tgrid">${tiles(g.sets)}</div>`);
   } else {
     inner = xsort + (COLV.all ? upcomingHTML("") : "") + `<div class="fhead"><span>${COLV.all?"Séries":"Mes séries"}</span><b>${groups.length}</b></div><div class="tgrid">${groups.map(x=>{
@@ -6590,7 +6610,7 @@ async function showExtHome(){
 /* ---------- Extensions à venir (upcoming.json, mis à jour sans changer l'app) ---------- */
 const UPC_DEFAULT = [
   {id:"me06", name:"Méga-Évolution — Règne Delta", en:"Delta Reign", code:"ME06", date:"2026-11-06", status:"officiel", src:"https://www.pokebip.com/news/7489/jcc-pokemon-nouvelle-extension-mega-evolution-regne-delta", note:"Boosters, Coffrets Dresseur d'élite et collections. Avant-premières en boutique depuis le 24 octobre."},
-  {id:"flo", name:"Flowing Fists (nom FR à venir)", en:"Flowing Fists", code:"FLO", date:"2027-02-05", status:"officiel", src:"https://www.wargamer.com/pokemon-trading-card-game/flowing-fists", note:"Annoncée par The Pokémon Company, autour de Méga-Lucario Z-ex. des revendeurs, pas encore officielle."}
+  {id:"flo", name:"Méga-Évolution — Poings Fluides", en:"Flowing Fists", code:"FLO", date:"2027-02-06", status:"officiel", src:"https://www.pokebip.com/news/7645/jcc-pokemon-nouvelle-extension-mega-evolution-poings-fluides", note:"Sortie le samedi 6 février 2027, avant-premières dès le 23 janvier. Plus de 110 cartes autour de Méga-Lucario Z-ex, Méga-Absol Z-ex, Méga-Carchacrok Z-ex et Méga-Floréclat-ex. Version française de l'extension japonaise Aura Seeker (M7), déjà dans Explorer › Japon. La liste complète des cartes sera ajoutée à la sortie."}
 ];
 let UPC = store.get("upcoming", null)?.d || UPC_DEFAULT;
 fetch("upcoming.json?h="+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).then(j=>{
@@ -9547,6 +9567,8 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:245, t:"Poings Fluides (Flowing Fists) : vrai nom français et date du 6 février 2027 ; la section « À venir » s'affiche aussi dans Classeur en tri Récentes et en vue Liste"},
+{v:244, t:"Classeur : ouvrir / fermer une extension corrigé (l'appui sur l'en-tête ne tombait parfois pas sur la bonne série, un double appui ouvrait la suivante, le texte se sélectionnait) ; « Replier » n'est plus collé en haut"},
 {v:243, t:"Accueil : le trophée du Classement revient en haut à droite du panneau Valeur totale"},
 {v:242, t:"Correctif important : dans la fiche d'un produit du Stock (et les écrans plein cadre), une zone invisible ajoutée en v236 bloquait les boutons dont Partager ; zones de toucher du Stock, des échanges et du formulaire de post agrandies"},
 {v:241, t:"Tour complet de l'app (≈ 500 boutons touchés, en français et en anglais) : 0 erreur ; dernières petites zones de toucher agrandies (gradation, Stock, alertes, Top 100, échanges, formulaires) et traductions anglaises manquantes ajoutées"},

@@ -1,5 +1,5 @@
 {
- "maj": "2026-11-20",
+ "maj": "2026-12-04",
  "sets": [
   {
    "id": "me06",
@@ -14,13 +14,13 @@
   },
   {
    "id": "flo",
-   "name": "Flowing Fists (nom FR à venir)",
+   "name": "Méga-Évolution — Poings Fluides",
    "en": "Flowing Fists",
    "code": "FLO",
-   "date": "2027-02-05",
+   "date": "2027-02-06",
    "status": "officiel",
-   "src": "https://www.wargamer.com/pokemon-trading-card-game/flowing-fists",
-   "note": "Annoncée par The Pokémon Company : Méga-Lucario Z-ex en tête d'affiche, avec Méga-Carchacrok Z-ex et Méga-Absol Z-ex. Environ 80 cartes, adaptation de l'extension japonaise Aura Seeker (sortie au Japon le 27 novembre 2026). Avant-premières prévues fin janvier.",
+   "src": "https://www.pokebip.com/news/7645/jcc-pokemon-nouvelle-extension-mega-evolution-poings-fluides",
+   "note": "Sortie le samedi 6 février 2027, avant-premières dès le 23 janvier. Plus de 110 cartes autour de Méga-Lucario Z-ex, Méga-Absol Z-ex, Méga-Carchacrok Z-ex et Méga-Floréclat-ex. Version française de l'extension japonaise Aura Seeker (M7), déjà dans Explorer › Japon. La liste complète des cartes sera ajoutée à la sortie.",
    "until": "2027-04-30",
    "products": [
     {

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T04:46:21.076Z",
+ "built": "2026-12-04T15:19:42.590Z",
  "sets": {
   "total": 209,
   "noLogo": [],
@@ -14,12 +14,12 @@
   "bySet": {}
  },
  "sealed": {
-  "total": 4769,
-  "photo": 1382,
+  "total": 4802,
+  "photo": 1390,
   "manual": 0,
-  "tcgplayer": 957,
-  "logo": 1583,
-  "missing": 847,
+  "tcgplayer": 952,
+  "logo": 1595,
+  "missing": 865,
   "list": [
    "HS Trainer Kit",
    "WCD 2004: Rocky Beach Deck",
@@ -209,8 +209,6 @@
    "Snivy Collection Sheet",
    "Gigantamax Gengar Coin",
    "Gigantamax Inteleon Coin",
-   "Inteleon VMAX High-Class Deck",
-   "Gengar VMAX High-Class Deck",
    "VMAX Promo Card Pack",
    "Steelix Constructed Standard Deck",
    "Torterra Battle Starter Deck",
@@ -867,7 +865,27 @@
    "Aura Storm 10 Pack Plus Bundle",
    "Aura Storm Special Set Growlithe 2-Pack Blister",
    "Aura Storm Special Set Squirtle 2-Pack Blister",
-   "Aura Storm Special Set Meowth 2-Pack Blister"
+   "Aura Storm Special Set Meowth 2-Pack Blister",
+   "First Impact Booster (Set A)",
+   "First Impact Booster (Set B)",
+   "Hidden Shadow Booster (Set A)",
+   "Hidden Shadow Booster (Set B)",
+   "Sky Ruler Booster (Set A)",
+   "Sky Ruler Booster (Set B)",
+   "Tag Team Collection Booster (Set A)",
+   "Tag Team Collection Booster (Set B)",
+   "First Impact Booster Box (Set A)",
+   "First Impact Booster Box (Set B)",
+   "Hidden Shadow Booster Box (Set A)",
+   "Hidden Shadow Booster Box (Set B)",
+   "Sky Ruler Booster Box (Set A)",
+   "Sky Ruler Booster Box (Set B)",
+   "Tag Team Collection Booster Box (Set A)",
+   "Tag Team Collection Booster Box (Set B)",
+   "Shiny VMAX Collection Booster (Set A)",
+   "Shiny VMAX Collection Booster (Set B)",
+   "Shiny VMAX Collection Booster Box (Set A)",
+   "Shiny VMAX Collection Booster Box (Set B)"
   ]
  },
  "tk": {
@@ -887,8 +905,10 @@
   "tk-xy-p": "tk9b",
   "tk-sm-l": "tk10a",
   "tk-sm-r": "tk10b",
-  "tk-ex-m": "tk2b",
-  "tk-ex-p": "tk2a"
+  "tk-ex-latia": "tk1a",
+  "tk-ex-latio": "tk1b",
+  "tk-ex-p": "tk2a",
+  "tk-ex-m": "tk2b"
  },
  "diag": {
   "assets.tcgdex.net": {
@@ -897,12 +917,12 @@
   },
   "images.pokemontcg.io": {
    "404": 33,
-   "ok": 370
+   "ok": 56
   },
   "images.scrydex.com": {
    "404": 16,
-   "ok": 1118,
-   "absente": 202
+   "ok": 1432,
+   "absente": 6
   },
   "limitlesstcg.nyc3.cdn.digitaloceanspaces.com": {
    "403": 1,

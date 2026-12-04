@@ -2112,30 +2112,39 @@ img.px.reveal{animation:stpRev .9s ease-out}
 #colList .fhead+.fser{margin-top:6px}
 
 /* ---------- Cibles tactiles, 2e passe (tour complet de l'app) ---------- */
-[data-cfx],[data-glg],[data-wsort],[data-rkby],[data-mode],[data-ss],[data-bo],[data-bl],.vt[data-vi],.gchips button,[data-bt],[data-vc],
+:is(button,a)[data-cfx],:is(button,a)[data-glg],:is(button,a)[data-wsort],:is(button,a)[data-rkby],:is(button,a)[data-mode],:is(button,a)[data-ss],:is(button,a)[data-bo],:is(button,a)[data-bl],.vt[data-vi],.gchips button,:is(button,a)[data-bt],:is(button,a)[data-vc],
 #moreBack,#extSearchBtn,#govX,#fcPh,#petRen,#petOk,.wdel,#bfQm,#bfQp{position:relative}
-:where([data-cfx],[data-glg],[data-wsort],[data-rkby],[data-mode],[data-ss],[data-bo],[data-bl],.vt[data-vi],.wdel,#bfQm,#bfQp)::before{content:"";position:absolute;inset:-9px -3px;border-radius:inherit}
-[data-bl]::before{inset:-9px -5px}
+:where(:is(button,a)[data-cfx],:is(button,a)[data-glg],:is(button,a)[data-wsort],:is(button,a)[data-rkby],:is(button,a)[data-mode],:is(button,a)[data-ss],:is(button,a)[data-bo],:is(button,a)[data-bl],.vt[data-vi],.wdel,#bfQm,#bfQp)::before{content:"";position:absolute;inset:-9px -3px;border-radius:inherit}
+:is(button,a)[data-bl]::before{inset:-9px -5px}
 .wdel::before{inset:-7px -8px}
-:where(.gchips button,[data-bt],#moreBack,#petRen)::before{content:"";position:absolute;inset:-5px -3px;border-radius:inherit}
+:where(.gchips button,:is(button,a)[data-bt],#moreBack,#petRen)::before{content:"";position:absolute;inset:-5px -3px;border-radius:inherit}
 .gchips button::before{inset:-7px -6px}
-:where([data-vc],#extSearchBtn,#govX,#fcPh,#petOk)::before{content:"";position:absolute;inset:-2px;border-radius:inherit}
+:where(:is(button,a)[data-vc],#extSearchBtn,#govX,#fcPh,#petOk)::before{content:"";position:absolute;inset:-2px;border-radius:inherit}
 #fcPh::before{inset:-3px}#petOk::before{inset:-1px -1px}
 #bfQ,#bfN,#bfB,#petNm,#fcCity{min-height:44px;box-sizing:border-box}
 #vcPick{width:44px;height:44px}
 input[type=range]{min-height:44px}
 #colList .lIs button,.mk-f button{min-width:44px}
-[data-bs],[data-bf],[data-ak],[data-tf],[data-tm],[data-s].btn,#alertBack,#cnBack,a[data-br],.fcp-x,#trRef,#trOff{position:relative}
-:where([data-bs],[data-ak],[data-tf],[data-s].btn,#cnBack,.fcp-x)::before{content:"";position:absolute;inset:-4px -2px;border-radius:inherit}
-[data-bf]::before{content:"";position:absolute;inset:-4px -2px;border-radius:inherit}
-.stkf [data-bf]::before,[data-bf]:not(.chip)::before{inset:-13px -2px}
-:where([data-tm],#alertBack,a[data-br])::before{content:"";position:absolute;inset:-7px -2px;border-radius:inherit}
+:is(button,a)[data-bs],:is(button,a)[data-bf],:is(button,a)[data-ak],:is(button,a)[data-tf],:is(button,a)[data-tm],:is(button,a)[data-s].btn,#alertBack,#cnBack,a[data-br],.fcp-x,#trRef,#trOff{position:relative}
+:where(:is(button,a)[data-bs],:is(button,a)[data-ak],:is(button,a)[data-tf],:is(button,a)[data-s].btn,#cnBack,.fcp-x)::before{content:"";position:absolute;inset:-4px -2px;border-radius:inherit}
+:is(button,a)[data-bf]::before{content:"";position:absolute;inset:-4px -2px;border-radius:inherit}
+.stkf :is(button,a)[data-bf]::before,:is(button,a)[data-bf]:not(.chip)::before{inset:-13px -2px}
+:where(:is(button,a)[data-tm],#alertBack,a[data-br])::before{content:"";position:absolute;inset:-7px -2px;border-radius:inherit}
 .fcp-x::before{inset:-4px}
 #trRef::before{content:"";position:absolute;inset:-6px;border-radius:inherit}
 #trOff::before{content:"";position:absolute;inset:-13px -4px}
 #trOff[data-ok]::before{inset:-5px -2px}
-[data-tm*="|"]::before{inset:-4px -4px}
+:is(button,a)[data-tm*="|"]::before{inset:-4px -4px}
 #pxBelow,#wishMax{min-height:44px;box-sizing:border-box}
+.binp,#fcProd,#fcAsk{min-height:44px;box-sizing:border-box}
+:is(button,a):is([data-bm],[data-bp],[data-gm],[data-gp],[data-tp],[data-pft]),#bdLink,.pfshow,#pfShare,.fc-tbtn,.fc-add,#bsAdd{position:relative}
+:is(button,a):is([data-bm],[data-bp],[data-gm],[data-gp],[data-tp])::before{content:"";position:absolute;inset:-4px;border-radius:inherit}
+:is(button,a)[data-pft]::before{content:"";position:absolute;inset:-3px 0;border-radius:inherit}
+button.btn[data-g]{position:relative}button.btn[data-g]::before{content:"";position:absolute;inset:-5px -1px;border-radius:inherit}
+#bdLink::before{content:"";position:absolute;inset:-8px -2px;border-radius:inherit}
+.pfshow::before{content:"";position:absolute;inset:-14px 0}
+#pfShare::before,.fc-tbtn::before{content:"";position:absolute;inset:-2px;border-radius:inherit}
+.fc-add::before,#bsAdd::before{content:"";position:absolute;inset:-4px -1px;border-radius:inherit}
 /* ---------- Classeur : ouvrir / replier une extension ---------- */
 #colList .colset.open>.colfold.top{position:sticky;top:var(--colStick,0px);z-index:4;background:color-mix(in srgb,var(--panel) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
 #colList .colset.opening>.cgrid{animation:cgIn .16s linear}
@@ -2143,14 +2152,14 @@ input[type=range]{min-height:44px}
 @media (prefers-reduced-motion:reduce){#colList .colset.opening>.cgrid{animation:none}}
 /* ---------- Cibles tactiles : au moins 44 × 44 px sous le doigt (recommandation Apple), sans changer le dessin ----------
    les petits boutons gardent leur taille visible ; une zone invisible (::before) agrandit la surface qu'on peut toucher */
-.hbi,.lseg,#colView .clshead .hicon,[data-cls3],#scanView .chip,.mk-tabs button,.mk-f button,.so-fil,.so-tr,.so-dm,.fd-name,.fd-more,.fd-act button,
-#colMinus,#colPlus,[data-hp],#budToMk,.fd-dm{position:relative}
-.hbi::before,.lseg::before,#colView .clshead .hicon::before,[data-cls3]::before,#scanView .chip::before,.mk-tabs button::before,.mk-f button::before,
-.so-fil::before,.so-tr::before,.so-dm::before,.fd-name::before,.fd-more::before,.fd-act button::before,#colMinus::before,#colPlus::before,[data-hp]::before,#budToMk::before,.fd-dm::before{
+.hbi,.lseg,#colView .clshead .hicon,:is(button,a)[data-cls3],#scanView .chip,.mk-tabs button,.mk-f button,.so-fil,.so-tr,.so-dm,.fd-name,.fd-more,.fd-act button,
+#colMinus,#colPlus,:is(button,a)[data-hp],#budToMk,.fd-dm{position:relative}
+.hbi::before,.lseg::before,#colView .clshead .hicon::before,:is(button,a)[data-cls3]::before,#scanView .chip::before,.mk-tabs button::before,.mk-f button::before,
+.so-fil::before,.so-tr::before,.so-dm::before,.fd-name::before,.fd-more::before,.fd-act button::before,#colMinus::before,#colPlus::before,:is(button,a)[data-hp]::before,#budToMk::before,.fd-dm::before{
   content:"";position:absolute;inset:-3px;border-radius:inherit}
 .lseg::before{inset:-7px -2px}
 #colView .clshead .hicon::before{inset:-4px}
-[data-cls3]::before{inset:-6px -2px}
+:is(button,a)[data-cls3]::before{inset:-6px -2px}
 #scanView .chip::before{inset:-7px -4px}
 .mk-tabs button::before{inset:-6px -3px}
 .mk-f button::before{inset:-9px -3px}.mk-f{row-gap:12px}
@@ -2160,13 +2169,13 @@ input[type=range]{min-height:44px}
 .fd-act button::before{inset:-13px -7px}
 #colMinus::before,#colPlus::before{inset:-6px}
 .colqty{margin-top:14px}   /* les zones agrandies de − et + ne mordent plus sur « Je la veux » */
-[data-hp]::before{inset:-4px -1px}
+:is(button,a)[data-hp]::before{inset:-4px -1px}
 #budToMk::before{inset:-10px -6px}
 .fd-dm::before{inset:-12px -6px}
 /* là où il y a la place : la vraie taille passe à 44 px */
 .fltform .seg button,.fltform input,.fltform select{min-height:44px}
 details.dd>summary{min-height:44px;box-sizing:border-box}
-.lbA,#mkPub,#pxAlBtn,.fd-live,[data-ff],.fd-btns button,#budBell,#buyIn{min-height:44px;box-sizing:border-box}
+.lbA,#mkPub,#pxAlBtn,.fd-live,:is(button,a)[data-ff],.fd-btns button,#budBell,#buyIn{min-height:44px;box-sizing:border-box}
 #budBell{min-width:44px}
 button.ok[data-fa],button.ko[data-fa],.ddm button{min-height:44px;box-sizing:border-box}
 details:not(.dd)>summary{padding-block:14px;margin-block:-14px}   /* ligne « Comment c'est calculé ? » : zone de toucher plus haute, même place */
@@ -2186,7 +2195,7 @@ details:not(.dd)>summary{padding-block:14px;margin-block:-14px}   /* ligne « Co
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="241";</script>
+<script>window.__APPV="242";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -5270,7 +5279,7 @@ function renderBurstBar(){
   const n = l.reduce((a,x)=>a+x.qty,0), v = l.reduce((a,x)=>a+(x.price||0)*x.qty,0);
   if(!l.length){ el.innerHTML = `<div class="bhint">Bac vide · les cartes reconnues s'empilent ici</div>`; return; }
   el.innerHTML = `<div class="bsum"><b>${n} carte${n>1?"s":""}</b><span>${eurS(v)}</span></div>
-    <div class="bstrip">${l.slice(0,12).map(x=>`<span class="btile${x.unsure?" bkdoubt":""}">${x.img?`<img src="${esc(x.img)}" alt="">`:`<i>${esc(x.name.slice(0,3))}</i>`}${x.qty>1?`<em>×${x.qty}</em>`:""}</span>`).join("")}</div>
+    <div class="bstrip">${l.slice(0,12).map(x=>`<span class="btile${x.unsure?" bkdoubt":""}">${x.img?`<img src="${esc(x.img)}" alt="">`:`<i>${esc(String(x.name||"").slice(0,3))}</i>`}${x.qty>1?`<em>×${x.qty}</em>`:""}</span>`).join("")}</div>
     <button class="bgo" id="burstGo">Valider ›</button>`;
   $("#burstGo").onclick = openBurst;
 }
@@ -9537,6 +9546,7 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:242, t:"Correctif important : dans la fiche d'un produit du Stock (et les écrans plein cadre), une zone invisible ajoutée en v236 bloquait les boutons dont Partager ; zones de toucher du Stock, des échanges et du formulaire de post agrandies"},
 {v:241, t:"Tour complet de l'app (≈ 500 boutons touchés, en français et en anglais) : 0 erreur ; dernières petites zones de toucher agrandies (gradation, Stock, alertes, Top 100, échanges, formulaires) et traductions anglaises manquantes ajoutées"},
 {v:240, t:"Classeur, tri « Récentes » : le nom de la série s'affiche au-dessus de chaque groupe d'extensions (Méga-Évolution, Écarlate et Violet…)"},
 {v:239, t:"Classeur : plus d'effet ni de décalage en ouvrant ou repliant une extension (fondu simple, hauteur de page stable pendant le défilement)"},

@@ -2196,7 +2196,7 @@ details:not(.dd)>summary{padding-block:14px;margin-block:-14px}   /* ligne « Co
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="245";</script>
+<script>window.__APPV="246";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -3985,8 +3985,8 @@ async function colOpenSet(id){
   if(!COLV.all && !getCol().some(x=>setIdOf(x.id)===id)){ COLV.all = true; store.set("colAll", true); }
   const se = (EX.series||[]).find(x=>x.sets.some(y=>y.id===id));
   COLV.fold.ser = COLV.sort==="serie" ? (se ? se.name : "Autres") : CSORT.find(x=>x[0]===COLV.sort)[1];
-  COLV.fold.set = id;
-  selectTab("colView"); if(COLM.mode!=="cards") setColMode("cards"); syncCls3(); renderCol(); $("#colView .scroll").scrollTop = 0;
+  COLV.fold.set = id; COLV.keep = true;
+  selectTab("colView"); COLV.keep = false; if(COLM.mode!=="cards") setColMode("cards"); syncCls3(); renderCol(); $("#colView .scroll").scrollTop = 0;
 }
 /* Collection en dossiers : séries → extensions → cartes */
 function colFolders(groups, by, OWNI, gen, list){
@@ -7981,6 +7981,8 @@ function selectTab(v){
   if(v==="marketView" && !MK_ON) v = "budgetView";
   if(v==="rankView"){ SO.tab = "rank"; v = "socialView"; }   // le Classement vit maintenant dans Social
   if(v!=="colView" && COLV.sel) selEnd(false);   // la sélection de cartes ne suit pas dans les autres onglets
+  // en arrivant dans le Classeur depuis un autre onglet : toutes les extensions sont fermées (sauf ouverture demandée, ex. « Voir l'extension »)
+  if(v==="colView" && $("#colView").hidden){ if(COLV.keep) COLV.keep = false; else { COLV.open = {}; COLV.fold = {ser:null, set:null}; } }
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.v===tabOf(v)));
   for(const id of ALLV) document.getElementById(id).hidden = id!==v;
   if(v==="colView" || v==="extView"){ store.set("clsV", v); document.querySelectorAll("[data-cls]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.cls===v)); }
@@ -9567,6 +9569,7 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:246, t:"Classeur : en y arrivant depuis un autre onglet, toutes les extensions sont fermées"},
 {v:245, t:"Poings Fluides (Flowing Fists) : vrai nom français et date du 6 février 2027 ; la section « À venir » s'affiche aussi dans Classeur en tri Récentes et en vue Liste"},
 {v:244, t:"Classeur : ouvrir / fermer une extension corrigé (l'appui sur l'en-tête ne tombait parfois pas sur la bonne série, un double appui ouvrait la suivante, le texte se sélectionnait) ; « Replier » n'est plus collé en haut"},
 {v:243, t:"Accueil : le trophée du Classement revient en haut à droite du panneau Valeur totale"},

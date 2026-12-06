@@ -2196,7 +2196,7 @@ details:not(.dd)>summary{padding-block:14px;margin-block:-14px}   /* ligne « Co
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="246";</script>
+<script>window.__APPV="247";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -8477,7 +8477,7 @@ async function shareLogo(c){
 }
 async function shareLoadImg(c){
   const own = await loadPic(c.id);
-  const l = [...new Set(imgChain(c, "high").concat(imgChain(c, "low")))].filter(SHARE_OK);
+  const l = [...new Set(imgChain(c, "high").concat(imgChain(c, "low")))].sort((a,b)=>SHARE_OK(b)-SHARE_OK(a));   // les vraies cartes : TCGdex d'abord, puis les mêmes sources que la fiche
   for(const u of (own ? [own] : []).concat(l)){
     try{
       const b = u instanceof Blob ? u : await (async()=>{ const r = await fetch(u, {mode:"cors", credentials:"omit"}); return r.ok ? r.blob() : null; })();
@@ -9569,6 +9569,7 @@ async function betaPublishFlow(){
 }
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
+{v:247, t:"Partage : la vraie carte apparaît dans l'image partagée (30 ans Classique, promos Méga…)"},
 {v:246, t:"Classeur : en y arrivant depuis un autre onglet, toutes les extensions sont fermées"},
 {v:245, t:"Poings Fluides (Flowing Fists) : vrai nom français et date du 6 février 2027 ; la section « À venir » s'affiche aussi dans Classeur en tri Récentes et en vue Liste"},
 {v:244, t:"Classeur : ouvrir / fermer une extension corrigé (l'appui sur l'en-tête ne tombait parfois pas sur la bonne série, un double appui ouvrait la suivante, le texte se sélectionnait) ; « Replier » n'est plus collé en haut"},

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08T11:14:52.173Z",
+ "built": "2026-12-08T23:45:52.434Z",
  "sets": {
   "total": 209,
   "noLogo": [],
@@ -14,12 +14,12 @@
   "bySet": {}
  },
  "sealed": {
-  "total": 4802,
-  "photo": 1389,
+  "total": 4857,
+  "photo": 1386,
   "manual": 0,
-  "tcgplayer": 953,
-  "logo": 1595,
-  "missing": 865,
+  "tcgplayer": 957,
+  "logo": 1645,
+  "missing": 869,
   "list": [
    "HS Trainer Kit",
    "WCD 2004: Rocky Beach Deck",
@@ -885,7 +885,11 @@
    "Shiny VMAX Collection Booster (Set A)",
    "Shiny VMAX Collection Booster (Set B)",
    "Shiny VMAX Collection Booster Box (Set A)",
-   "Shiny VMAX Collection Booster Box (Set B)"
+   "Shiny VMAX Collection Booster Box (Set B)",
+   "CM1C: Mega Sky Streak Booster Box",
+   "CM1C: Mega Sky Streak Booster",
+   "CM1C: Mega Sky Streak Jumbo Booster",
+   "CM1C: Mega Sky Streak Jumbo Booster Box"
   ]
  },
  "tk": {
@@ -905,8 +909,7 @@
   "tk-xy-p": "tk9b",
   "tk-sm-l": "tk10a",
   "tk-sm-r": "tk10b",
-  "tk-ex-p": "tk2a",
-  "tk-ex-latia": "tk1a",
+  "tk-ex-m": "tk2b",
   "tk-ex-latio": "tk1b"
  },
  "diag": {

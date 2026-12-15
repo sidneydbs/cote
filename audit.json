@@ -1,5 +1,5 @@
 {
- "built": "2026-12-14T05:53:47.355Z",
+ "built": "2026-12-15T02:36:40.365Z",
  "sets": {
   "total": 209,
   "noLogo": [],
@@ -15,10 +15,10 @@
  },
  "sealed": {
   "total": 4857,
-  "photo": 1380,
+  "photo": 1382,
   "manual": 0,
   "tcgplayer": 961,
-  "logo": 1646,
+  "logo": 1644,
   "missing": 870,
   "list": [
    "HS Trainer Kit",
@@ -911,8 +911,9 @@
   "tk-sm-l": "tk10a",
   "tk-sm-r": "tk10b",
   "tk-ex-latia": "tk1a",
-  "tk-ex-latio": "tk1b",
-  "tk-ex-m": "tk2b"
+  "tk-ex-p": "tk2a",
+  "tk-ex-m": "tk2b",
+  "tk-ex-latio": "tk1b"
  },
  "diag": {
   "assets.tcgdex.net": {

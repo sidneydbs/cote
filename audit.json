@@ -1,5 +1,5 @@
 {
- "built": "2026-12-15T23:46:14.424Z",
+ "built": "2026-12-16T11:55:31.194Z",
  "sets": {
   "total": 209,
   "noLogo": [],
@@ -15,9 +15,9 @@
  },
  "sealed": {
   "total": 4857,
-  "photo": 1382,
+  "photo": 1381,
   "manual": 0,
-  "tcgplayer": 961,
+  "tcgplayer": 962,
   "logo": 1644,
   "missing": 870,
   "list": [
@@ -910,8 +910,9 @@
   "tk-xy-p": "tk9b",
   "tk-sm-l": "tk10a",
   "tk-sm-r": "tk10b",
-  "tk-ex-latia": "tk1a",
-  "tk-ex-m": "tk2b"
+  "tk-ex-p": "tk2a",
+  "tk-ex-m": "tk2b",
+  "tk-ex-latio": "tk1b"
  },
  "diag": {
   "assets.tcgdex.net": {

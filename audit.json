@@ -1,5 +1,5 @@
 {
- "built": "2026-12-17T10:29:30.234Z",
+ "built": "2026-12-17T18:02:08.052Z",
  "sets": {
   "total": 209,
   "noLogo": [],
@@ -911,6 +911,7 @@
   "tk-sm-l": "tk10a",
   "tk-sm-r": "tk10b",
   "tk-ex-latia": "tk1a",
+  "tk-ex-p": "tk2a",
   "tk-ex-latio": "tk1b"
  },
  "diag": {
@@ -920,12 +921,14 @@
   },
   "images.pokemontcg.io": {
    "404": 33,
-   "ok": 370
+   "ok": 370,
+   "réseau": 2
   },
   "images.scrydex.com": {
    "404": 16,
    "ok": 1118,
-   "absente": 202
+   "absente": 202,
+   "réseau": 1
   },
   "limitlesstcg.nyc3.cdn.digitaloceanspaces.com": {
    "403": 1,

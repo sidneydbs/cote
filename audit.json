@@ -1,5 +1,5 @@
 {
- "built": "2026-12-22T10:44:32.198Z",
+ "built": "2026-12-22T19:37:25.377Z",
  "sets": {
   "total": 209,
   "noLogo": [],
@@ -14,12 +14,12 @@
   "bySet": {}
  },
  "sealed": {
-  "total": 4862,
+  "total": 4885,
   "photo": 1380,
   "manual": 0,
   "tcgplayer": 972,
-  "logo": 1638,
-  "missing": 872,
+  "logo": 1652,
+  "missing": 881,
   "list": [
    "HS Trainer Kit",
    "WCD 2004: Rocky Beach Deck",
@@ -892,7 +892,16 @@
    "CM1C: Mega Sky Streak Jumbo Booster",
    "CM1C: Mega Sky Streak Jumbo Booster Box",
    "McDonald's Collection 2026 Booster",
-   "Wild Blaze Mega Battle Jumbo Pack"
+   "Wild Blaze Mega Battle Jumbo Pack",
+   "Play! Pokémon Prize Pack Series Ten Booster",
+   "CBB8C: Gem Pack Vol. 8 Booster",
+   "CBB8C: Gem Pack Vol. 8 Booster Box",
+   "CM1C: Mega Sky Streak Coin Set",
+   "CM1C: Mega Sky Streak Mini Card Set Bulbasaur & Shuckle & Celebi",
+   "CM1C: Mega Sky Streak Mega Dragonite Pendant Gift Box",
+   "CM1C: Mega Sky Streak Mega Lucario Pendant Gift Box",
+   "CM1C: Mega Sky Streak Mega Charizard Pendant Gift Box",
+   "CM1C: Mega Sky Streak Mega Gardevoir Pendant Gift Box"
   ]
  },
  "tk": {
@@ -913,7 +922,8 @@
   "tk-sm-l": "tk10a",
   "tk-sm-r": "tk10b",
   "tk-ex-m": "tk2b",
-  "tk-ex-p": "tk2a"
+  "tk-ex-latia": "tk1a",
+  "tk-ex-latio": "tk1b"
  },
  "diag": {
   "assets.tcgdex.net": {

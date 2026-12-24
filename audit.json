@@ -1,5 +1,5 @@
 {
- "built": "2026-12-24T01:50:43.320Z",
+ "built": "2026-12-24T10:54:15.964Z",
  "sets": {
   "total": 209,
   "noLogo": [],
@@ -921,8 +921,8 @@
   "tk-xy-p": "tk9b",
   "tk-sm-l": "tk10a",
   "tk-sm-r": "tk10b",
-  "tk-ex-p": "tk2a",
-  "tk-ex-latio": "tk1b"
+  "tk-ex-latia": "tk1a",
+  "tk-ex-m": "tk2b"
  },
  "diag": {
   "assets.tcgdex.net": {

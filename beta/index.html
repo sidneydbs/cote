@@ -4980,6 +4980,21 @@ async function renderAsiaSet(R, g){
   el.querySelectorAll("[data-js]").forEach(b=>b.onclick=()=>{ R.sort = b.dataset.js; renderAsiaSet(R, g); });
   el.querySelectorAll("[data-jc]").forEach(b=>b.onclick=()=>aCardSheet(R, b));
 }
+// Scan d'une carte japonaise : son numéro (ex. 057/078) n'existe souvent dans aucune série occidentale
+// (M7 Aura Seeker : 078 cartes au Japon, 080 pour Poings Fluides). On le cherche dans les extensions japonaises.
+async function jpByNumber(p, code){
+  if(!p?.num || !p?.total || !/^\d+$/.test(p.total)) return null;
+  const want = String(parseInt(p.num.replace(/\D/g,""),10)).padStart(3,"0")+"/"+String(parseInt(p.total,10)).padStart(3,"0");
+  try{ await aLoad(JP); }catch(e){ return null; }
+  let sets = (JP.idx?.sets||[]).filter(x=>x.a && x.d).sort((a,b)=>b.d.localeCompare(a.d));
+  if(code){ const c = code.toLowerCase(); sets = [...sets.filter(x=>x.a.toLowerCase()===c), ...sets.filter(x=>x.a.toLowerCase()!==c)]; }
+  sets = sets.slice(0, 30);
+  for(let i=0;i<sets.length;i+=6){
+    const got = await Promise.all(sets.slice(i,i+6).map(x=>aSet(JP, x.g).then(d=>({x, d}))));
+    for(const {x, d} of got){ const c = d?.cards?.find(k=>(k.no||"").replace(/\s/g,"")===want); if(c) return {set:x, card:c}; }
+  }
+  return null;
+}
 async function aCardSheet(R, b){
   const s = await aSet(R, +b.dataset.jg2); const c = s?.cards.find(x=>x.i===+b.dataset.jc); if(!c) return;
   const q = R.qs(c), cur = R.idx?.usdEur ? "€" : "$";
@@ -6264,6 +6279,23 @@ async function processCard(src,sx,sy,sw,sh){
     if(!list.length){
       const other = LANG==="fr"?"en":"fr";
       try{ const l2 = await findCards({name, words:D.words, num:p?.num, total:p?.total}, other); if(l2.length){ list=l2; D.otherLang=other; D.search=l2.meta; } }catch(e){}
+    }
+    // numéro complet dont le total n'existe dans aucune série occidentale : peut-être une carte japonaise
+    if(p && p.total && /^\d+$/.test(p.total) && (!list.length || !list.meta.totalMatch)){
+      status.textContent = `Numéro ${p.num}/${p.total} — recherche dans les cartes japonaises…`;
+      const code = (D.attempts.map(a=>a.text).join(" ").match(/\b(M\d{1,2}[A-Z]?|SV\d{1,2}[A-Z]?|S\d{1,2}[A-Z]?)\b/)||[])[1];
+      const jp = await jpByNumber(p, code).catch(()=>null);
+      if(jp){
+        if(list.length) await cardLang(src, C, D);
+        if(!list.length || D.lg==="JP"){
+          D.result = {id:"jp:"+jp.card.i, name:jp.card.n}; D.jp = {set:jp.set.n, no:jp.card.no};
+          lastDiag = D; $("#lastChip").classList.add("show"); status.textContent = "Trouvée (carte japonaise)";
+          navigator.vibrate?.([10,40,10]);
+          if(BURST){ toast("Carte japonaise : elle s'ouvre seule, pas d'ajout en rafale"); }
+          await aCardSheet(JP, {dataset:{jg2:jp.set.g, jc:jp.card.i}});
+          return;
+        }
+      }
     }
     if(!list.length){
       if(p) return fail(D,"nonum",`Aucune carte ne porte le numéro ${p.num}${p.total?"/"+p.total:""}`,
@@ -9570,6 +9602,7 @@ async function betaPublishFlow(){
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
 {v:247, t:"Partage : la vraie carte apparaît dans l'image partagée (30 ans Classique, promos Méga…)"},
+{v:247, t:"Scanner : les cartes japonaises dont le numéro n'existe pas en Occident (ex. M7 Aura Seeker, 057/078) sont retrouvées dans les extensions japonaises et ouvrent leur fiche avec le prix TCGplayer Japon"},
 {v:246, t:"Classeur : en y arrivant depuis un autre onglet, toutes les extensions sont fermées"},
 {v:245, t:"Poings Fluides (Flowing Fists) : vrai nom français et date du 6 février 2027 ; la section « À venir » s'affiche aussi dans Classeur en tri Récentes et en vue Liste"},
 {v:244, t:"Classeur : ouvrir / fermer une extension corrigé (l'appui sur l'en-tête ne tombait parfois pas sur la bonne série, un double appui ouvrait la suivante, le texte se sélectionnait) ; « Replier » n'est plus collé en haut"},
@@ -11489,7 +11522,7 @@ function arClose(forfeit){
   AR.b = null; $("#arenaView")?.remove(); if($("#soArena") && !$("#soArena").hidden) renderArenaHome();
 }
 
-window.__cote = {fdImgT:c=>fdImg(c), dmOpen:(...a)=>dmOpen(...a), showCard:(id)=>showCard(id), budDetail:(u)=>budDetail(u), budForm:(...a)=>budForm(...a), gradedForm:(...a)=>gradedForm(...a), openLexique:()=>openLexique(), closeSheet:()=>closeSheet(), showSealed:(k)=>showSealed(k), cmS:(q,t)=>cmSearch(q,t).map(x=>x.n), loadCM:()=>Promise.all([loadCM(),loadFr()]), setTheme, openSub:(v)=>openSub(v), dmOpen:(...a)=>dmOpen(...a), cardLang, burstAdd, ebQ:(c,o)=>ebayQuery(c,o), vint:d=>fixPricing(d), arStart:(f)=>arStart(f), renderArenaHome:()=>renderArenaHome(), rkCollection:(i)=>rkCollection(i), cmSearch:(q,t)=>cmSearch(q,t), loadCM:()=>loadCM(), petArtDemo:(k,lv)=>petArt(STARTERS.find(s=>s.k===k),lv,true), palierMsg, shareCollection, fdShareCol, teamPick, teamLeft, evoCheck, openThemes, checkSecret, verifyMatch, detectCard, findCards, parseNumber, showCard, processCard, analyzeQuality, renderDiag, openHealth, checkHealth, selectTab, openSet, showExtHome, EX, loadIndex, matchImage, CARDSIG, numCandidates};
+window.__cote = {jpByNumber:(...a)=>jpByNumber(...a), fdImgT:c=>fdImg(c), dmOpen:(...a)=>dmOpen(...a), showCard:(id)=>showCard(id), budDetail:(u)=>budDetail(u), budForm:(...a)=>budForm(...a), gradedForm:(...a)=>gradedForm(...a), openLexique:()=>openLexique(), closeSheet:()=>closeSheet(), showSealed:(k)=>showSealed(k), cmS:(q,t)=>cmSearch(q,t).map(x=>x.n), loadCM:()=>Promise.all([loadCM(),loadFr()]), setTheme, openSub:(v)=>openSub(v), dmOpen:(...a)=>dmOpen(...a), cardLang, burstAdd, ebQ:(c,o)=>ebayQuery(c,o), vint:d=>fixPricing(d), arStart:(f)=>arStart(f), renderArenaHome:()=>renderArenaHome(), rkCollection:(i)=>rkCollection(i), cmSearch:(q,t)=>cmSearch(q,t), loadCM:()=>loadCM(), petArtDemo:(k,lv)=>petArt(STARTERS.find(s=>s.k===k),lv,true), palierMsg, shareCollection, fdShareCol, teamPick, teamLeft, evoCheck, openThemes, checkSecret, verifyMatch, detectCard, findCards, parseNumber, showCard, processCard, analyzeQuality, renderDiag, openHealth, checkHealth, selectTab, openSet, showExtHome, EX, loadIndex, matchImage, CARDSIG, numCandidates};
 })();
 </script>
 <script>if("serviceWorker" in navigator) addEventListener("load", ()=>navigator.serviceWorker.register(window.__BETA?"beta/sw.js":"sw.js").catch(()=>{}));</script>

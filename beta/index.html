@@ -7,7 +7,7 @@ window.__BETA=/\/beta\/(index\.html)?$/.test(location.pathname);window.__PFX=win
 if(window.__BETA){document.write('<base href="../"><link rel="manifest" href="beta/manifest.json"><meta name="apple-mobile-web-app-title" content="Dex Bêta">');}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dex Scan">
 <meta name="theme-color" content="#0E1014">
 <script>try{var __t=JSON.parse(localStorage.getItem(__PFX+"theme")||'"spectre"');if(__t==="kanto"&&!JSON.parse(localStorage.getItem(__PFX+"kanto")||"false"))__t="spectre";document.documentElement.dataset.theme=__t;if(!localStorage.getItem(__PFX+"starter"))document.documentElement.classList.add("nostart");if(__t==="verre"){var __v=JSON.parse(localStorage.getItem(__PFX+"vvars")||"{}");for(var __k in __v)document.documentElement.style.setProperty(__k,__v[__k]);}}catch(e){document.documentElement.dataset.theme="spectre";}</script>
@@ -2199,7 +2199,7 @@ details:not(.dd)>summary{padding-block:14px;margin-block:-14px}   /* ligne « Co
   }
   fit(); addEventListener("resize", fit); addEventListener("orientationchange", function(){ setTimeout(fit, 300); });
 })();</script>
-<script>window.__APPV="250";</script>
+<script>window.__APPV="251";</script>
 <div class="splash" id="splash" aria-hidden="true"><i class="hole"></i><i class="halo"></i><div class="bw"><svg class="b" viewBox="0 0 100 100"><use href="#pb"/></svg><svg class="t" viewBox="0 0 100 100"><use href="#pb"/></svg></div><i class="glow"></i></div>
 <script>setTimeout(function(){ if(window.__booted) return;
   var b=document.createElement("div"); b.setAttribute("role","alert");
@@ -9622,6 +9622,7 @@ async function betaPublishFlow(){
 /* Journal des modifications de la Bêta : la carte « Version Bêta » liste celles que les copains n'ont pas encore */
 const BETA_LOG = [
 {v:247, t:"Partage : la vraie carte apparaît dans l'image partagée (30 ans Classique, promos Méga…)"},
+{v:251, t:"Écran plein bord sur iPhone : plus de bande noire à côté de l'heure, l'app s'affiche jusqu'au bord de l'écran"},
 {v:250, t:"M7 Aura Seeker : logo de l'extension et compteur sur 114 cartes ; l'extension s'affiche dans « Toutes »"},
 {v:249, t:"Nouvelle extension M7 Aura Seeker (japonaise, 114 cartes) : dans le Classeur (série Méga-Évolution), scannable, ajoutable à la collection, avec images et cote TCGplayer Japon du jour ; le scan la préfère quand la carte est en japonais ou porte le code M7"},
 {v:248, t:"Tour complet de l'app : règles des zones de toucher allégées pour le navigateur ; boutons Acheter / Vendre du jeu de bourse et cases du Classement agrandis"},

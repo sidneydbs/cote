@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01T17:41:43.771Z",
+ "built": "2027-01-02T00:05:18.665Z",
  "sets": {
   "total": 209,
   "noLogo": [],
@@ -920,7 +920,8 @@
   "tk-xy-su": "tk9a",
   "tk-xy-p": "tk9b",
   "tk-sm-l": "tk10a",
-  "tk-sm-r": "tk10b"
+  "tk-sm-r": "tk10b",
+  "tk-ex-p": "tk2a"
  },
  "diag": {
   "assets.tcgdex.net": {
@@ -934,7 +935,7 @@
   "images.scrydex.com": {
    "404": 16,
    "ok": 1118,
-   "absente": 202
+   "absente": 196
   },
   "limitlesstcg.nyc3.cdn.digitaloceanspaces.com": {
    "403": 1,

@@ -1,5 +1,5 @@
 {
- "built": "2027-01-02T07:01:45.742Z",
+ "built": "2027-01-02T16:33:31.752Z",
  "sets": {
   "total": 209,
   "noLogo": [],
@@ -14,11 +14,11 @@
   "bySet": {}
  },
  "sealed": {
-  "total": 4884,
+  "total": 4885,
   "photo": 1373,
   "manual": 0,
   "tcgplayer": 973,
-  "logo": 1657,
+  "logo": 1658,
   "missing": 881,
   "list": [
    "HS Trainer Kit",
